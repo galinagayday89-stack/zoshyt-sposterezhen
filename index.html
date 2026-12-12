@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зошит спостережень НУШ 1–4 · ai.lab.creative</title>
+<meta name="description" content="Інтерактивний зошит спостережень для 1–4 класів НУШ: учні, очікувані результати, перевірки й діагностувальні роботи, звіт з діаграмами, друк у PDF. Автор: Галина Гайдай, ai.lab.creative.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дбайливий шкільний робочий інструмент
+   IDEA: шкільний зошит у клітинку з наклейкою на обкладинці
+   PICTURE: наклейка зошита з рукописним підписом класу й олівцем
+   COLOUR and TYPE: папір у клітинку, синє чорнило, червоні поля; Nunito + Caveat
+   LAYOUT: обкладинка, вкладки, робочі таблиці на всю ширину */
+:root{--bg:#f7f9fd;--grid:#e2e9f4;--ink:#1b2333;--mut:#5c6880;--card:#fff;--line:#d3dceb;--blue:#2350a8;--blue2:#e8efff;--red:#d9534f;--c0:#2e8b57;--c1:#2f6fd6;--c2:#c98200;--c3:#c9423e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+#gate.off{display:none}
+.gbox{width:min(460px,100%);background:#fff;border:2px solid var(--blue);border-radius:18px;padding:28px 26px;box-shadow:0 10px 0 -4px var(--blue2),0 14px 28px rgba(20,40,90,.14);text-align:center}
+.gbox h1{margin:6px 0 4px;color:var(--blue);font-size:32px;line-height:1.1}
+.gbox p{color:var(--mut);margin:0 0 16px;font-size:15px}
+.gbox input{width:100%;text-align:center;letter-spacing:.06em;font-weight:800;text-transform:uppercase}
+.brand{font-size:13px;color:var(--mut);font-weight:700}
+.brand b{color:var(--blue)}
+.gerr{color:var(--c3);font-weight:700;min-height:22px;font-size:14px;margin-top:8px}
+</style>
+<div id="gate">
+  <form class="gbox" id="gform">
+    <div class="brand"><b>ai.lab.creative</b> · Автор: Галина Гайдай</div>
+    <h1>Зошит спостережень</h1>
+    <p>для 1–4 класів НУШ. Введіть код доступу, який ви отримали після придбання.</p>
+    <input class="inp" id="gcode" autocomplete="off" placeholder="ZS-XXXX-XXXX" aria-label="Код доступу">
+    <button class="btn pri" style="width:100%;margin-top:10px" type="submit">Відкрити зошит</button>
+    <div class="gerr" id="gerr" role="alert"></div>
+  </form>
+</div>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0 0;font-size:13px;color:var(--mut);font-weight:700}
+.top b{color:var(--blue)}
+.cover{padding:14px 0 18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.label{position:relative;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:22px 26px 22px 46px;box-shadow:0 10px 0 -4px var(--blue2),0 14px 28px rgba(20,40,90,.12)}
+.label::before{content:"";position:absolute;left:28px;top:0;bottom:0;border-left:2px solid var(--red);opacity:.7}
+.label h1{margin:0 0 6px;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;color:var(--blue)}
+.hand{font-family:Caveat,cursive;font-size:clamp(22px,3.2vw,28px);line-height:1.25;border-bottom:1px dashed var(--line);padding:4px 0;min-height:44px}
+.hand b{font-family:Nunito,sans-serif;font-size:14px;font-weight:600;color:var(--mut);margin-right:8px}
+.hand .ph{color:#aab3c4}
+.pencil{position:absolute;right:16px;top:14px;width:120px;height:34px}
+.side{display:grid;grid-template-rows:auto auto 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat strong{display:block;font-size:30px;line-height:1.1;color:var(--blue)}
+.stat span{font-size:13px;color:var(--mut)}
+.next{background:var(--blue);color:#fff;border-radius:12px;padding:12px 14px}
+.next small{opacity:.85;font-size:13px}
+.next div{font-size:18px;font-weight:700}
+.save{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+@media(max-width:760px){.cover{grid-template-columns:1fr}.pencil{display:none}}
+</style>
+<div class="wrap top"><span><b>ai.lab.creative</b> · Зошит спостережень НУШ 1–4</span><span>Автор: Галина Гайдай</span></div>
+<header class="wrap cover">
+  <div class="label">
+    <svg class="pencil" viewBox="0 0 120 34" aria-hidden="true"><g transform="rotate(-8 60 17)"><rect x="18" y="10" width="78" height="14" rx="2" fill="#f2b632"/><rect x="18" y="10" width="78" height="5" fill="#f7cd62"/><rect x="96" y="10" width="12" height="14" rx="2" fill="#e88a9a"/><rect x="92" y="10" width="5" height="14" fill="#b8c0cc"/><polygon points="18,10 4,17 18,24" fill="#f3d6a8"/><polygon points="8,15 4,17 8,19" fill="#2a2f3a"/></g></svg>
+    <h1>Зошит спостережень</h1>
+    <div class="hand"><b>учнів</b><span id="hCls"></span></div>
+    <div class="hand"><b>заклад</b><span id="hSch"></span></div>
+    <div class="hand"><b>класний керівник</b><span id="hTch"></span></div>
+    <div class="hand"><b>навчальний рік</b><span id="hYr"></span></div>
+  </div>
+  <div class="side">
+    <div class="stats">
+      <div class="stat"><strong id="stS">0</strong><span>учнів</span></div>
+      <div class="stat"><strong id="stC">0</strong><span>перевірок</span></div>
+      <div class="stat"><strong id="stF">0%</strong><span>заповнено</span></div>
+    </div>
+    <div class="next" id="next"><small>Найближча перевірка</small><div>—</div></div>
+    <div class="save" id="save">Дані зберігаються в цьому браузері на цьому пристрої.</div>
+  </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--blue);color:#fff}
+main{padding:22px 0 30px}
+.panel{display:none}.panel.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.inp{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+textarea.inp{width:100%;min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:10px 0 0}
+.lv{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-weight:800;color:#fff;font-size:14px}
+.k0{background:var(--c0)!important}.k1{background:var(--c1)!important}.k2{background:var(--c2)!important}.k3{background:var(--c3)!important}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.msg{margin-top:12px;font-size:14px;font-weight:700;color:var(--blue)}
+.x{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--mut);font-size:20px;flex:none}
+.x.sure{background:var(--c3);color:#fff;font-size:12px;width:auto;padding:0 8px}
+</style>
+<nav><div class="wrap tabs" id="tabs">
+  <a href="#nalashtuvannia">Налаштування</a><a href="#uchni">Учні</a><a href="#perevirky">Перевірки</a><a href="#sposterezhennya">Спостереження</a><a href="#zvit">Звіт</a><a href="#druk">Друк і копія</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 4px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--blue2);border-radius:12px;padding:12px 12px 12px 44px;position:relative;font-size:14px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.rlist .rr{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.rlist .rr span{width:26px;text-align:right;color:var(--mut);font-weight:700;flex:none}
+.rlist .rr input{flex:1}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="p-nalashtuvannia">
+  <div class="box">
+    <h2>Як почати</h2>
+    <ol class="steps">
+      <li>Заповніть дані класу нижче й виберіть, який це клас.</li>
+      <li>Вставте список учнів у вкладці «Учні».</li>
+      <li>Додайте свої перевірки й діагностувальні роботи з датами.</li>
+      <li>Позначайте рівні, дивіться звіт і друкуйте в PDF.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3>Дані класу</h3>
+    <div class="form">
+      <label>Заклад освіти<input class="inp" data-cfg="school" placeholder="Наприклад: Ліцей №1"></label>
+      <label>Клас (з літерою)<input class="inp" data-cfg="cls" placeholder="Наприклад: 2-Б"></label>
+      <label>Класний керівник<input class="inp" data-cfg="teacher" placeholder="Прізвище, ім’я, по батькові"></label>
+      <label>Навчальний рік<input class="inp" data-cfg="year" placeholder="2026/2027"></label>
+      <label>Рік навчання
+        <select class="inp" id="grade"><option value="1">1 клас</option><option value="2">2 клас</option><option value="3">3 клас</option><option value="4">4 клас</option></select>
+      </label>
+      <div style="font-size:14px;color:var(--mut);align-self:end" id="scaleInfo"></div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Предмети та очікувані результати</h3>
+    <p class="hint">Уже заповнено для вибраного класу. Можна змінити формулювання, додати чи видалити результат або цілий предмет.</p>
+    <div class="chips" id="sSubj"></div>
+    <div class="row" style="margin-bottom:10px"><input class="inp" id="subjName" style="flex:1" aria-label="Назва предмета"><button class="btn sm" data-a="delSubj" id="delSubjB">Видалити предмет</button></div>
+    <div class="rlist" id="rlist"></div>
+    <div class="row"><button class="btn sm" data-a="addRes">+ Результат</button><button class="btn sm" data-a="addSubj">+ Новий предмет</button><button class="btn sm" data-a="resetSubj">Повернути стандартний перелік</button></div>
+    <div class="msg" id="sMsg" role="status"></div>
+  </div>
+</section>
+
+<style>
+.slist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.slist li{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.slist .num{width:28px;text-align:right;color:var(--mut);font-weight:700}
+.slist input{flex:1;border:0;background:transparent;min-height:40px;font-size:16px;padding:0 6px}
+</style>
+<section class="panel" id="p-uchni">
+  <div class="box">
+    <h2>Список учнів</h2>
+    <p class="hint">Скопіюйте список із Word, Excel чи Google Документа й вставте сюди — кожен учень з нового рядка. Номери на початку рядків приберуться самі.</p>
+    <textarea class="inp" id="newS" placeholder="1. Іваненко Марія Петрівна&#10;2. Петренко Олег Іванович"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" data-a="addS">Додати учнів</button><button class="btn" data-a="sortS">Упорядкувати за абеткою</button></div>
+  </div>
+  <div class="box"><ol class="slist" id="slist"></ol></div>
+</section>
+
+<style>
+table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+table.grid th{font-weight:700;vertical-align:bottom;background:var(--card)}
+table.grid th.nm,table.grid td.nm{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;min-width:170px;max-width:220px}
+table.grid th small{display:block;color:var(--mut);font-weight:600;white-space:nowrap}
+.kind{display:table;margin:2px auto 0;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--blue2);color:var(--blue)}
+.kind.dr{background:var(--blue);color:#fff}
+.cell{width:40px;height:40px;border-radius:9px;border:1px dashed #9aa7bd;background:transparent;font-weight:800;font-size:15px;color:var(--ink);-webkit-appearance:none;appearance:none;padding:0}
+.cell.on{border:0;color:#fff}
+.sum td{font-size:12px;color:var(--mut);white-space:nowrap}
+.mbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:4px auto 0;width:44px}
+.mbar i{display:block;height:100%}
+.ed{display:grid;grid-template-columns:150px minmax(0,1fr) 190px 44px;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:640px){.ed{grid-template-columns:1fr 1fr;padding-bottom:10px;border-bottom:1px solid var(--line)}.ed .nmI{grid-column:1/-1;order:-1}}
+</style>
+<section class="panel" id="p-perevirky">
+  <div class="box">
+    <h2>Перевірки та діагностувальні роботи</h2>
+    <p class="hint">Натискайте клітинку, щоб змінити рівень по колу. Повний цикл повертає клітинку до порожньої.</p>
+    <div class="chips" id="cSubj"></div>
+    <div class="scroll" id="cTable"></div>
+    <div class="legend" id="leg1"></div>
+  </div>
+  <div class="box">
+    <h3>Графік перевірок предмета</h3>
+    <p class="hint">Додайте перевірку кнопкою або швидкою назвою, потім вкажіть дату.</p>
+    <div class="chips" id="quick"></div>
+    <div id="cEdit"></div>
+    <div class="row" style="margin-top:6px"><button class="btn pri" data-a="addC">+ Додати перевірку</button></div>
+  </div>
+</section>
+
+<style>
+.who{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-bottom:12px}
+.who select{width:100%;font-weight:700}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.res .t{font-size:15px}
+.seg{display:flex;gap:3px;align-items:center}
+.seg>span{font-size:12px;color:var(--mut);width:34px;text-align:right;margin-right:2px}
+.seg button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:800;font-size:14px;color:var(--mut)}
+.seg button.on{color:#fff;border:0}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;font-size:12px;color:var(--mut);font-weight:700}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dr div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+@media(max-width:700px){.res{grid-template-columns:1fr 1fr}.res .t{grid-column:1/-1}.hd{display:none}.notes{grid-template-columns:1fr}.seg>span{width:auto}}
+</style>
+<section class="panel" id="p-sposterezhennya">
+  <div class="box">
+    <h2>Спостереження за учнем</h2>
+    <p class="hint">Позначайте рівень кожного очікуваного результату за I і II семестр. Повторне натискання знімає позначку.</p>
+    <div class="who"><button class="btn" data-a="prev" aria-label="Попередній учень">‹</button><select class="inp" id="who"></select><button class="btn" data-a="next" aria-label="Наступний учень">›</button></div>
+    <div class="chips" id="oSubj"></div>
+    <div id="oBody"></div>
+    <div class="legend" id="leg2"></div>
+  </div>
+</section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 18px}
+.kp div{border-radius:12px;padding:12px 14px;color:#fff;font-size:13px;line-height:1.3}
+.kp b{display:block;font-size:30px;line-height:1.1}
+.rsec{margin-top:18px}
+.grpT{font-weight:800;color:var(--blue);margin:12px 0 2px;font-size:15px}
+.brow{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr) 40px;gap:10px;align-items:center;padding:5px 0}
+.bl{font-size:14px;font-weight:600}.bl small{color:var(--mut);font-weight:600;margin-left:6px}
+.bn{font-size:13px;color:var(--mut);text-align:right}
+.sbar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--line)}
+.sbar i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;font-style:normal;white-space:nowrap;overflow:hidden}
+@media(max-width:640px){.kp{grid-template-columns:1fr 1fr}.brow{grid-template-columns:minmax(0,1fr) 40px}.brow .sbar{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="panel" id="p-zvit">
+  <div class="box">
+    <h2>Звіт про досягнення учнів</h2>
+    <p class="hint">Діаграми будуються з позначок у вкладках «Перевірки» і «Спостереження». Число справа — скільки позначок враховано.</p>
+    <div class="chips" id="rSem"></div>
+    <div id="rBody"></div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" data-a="pRep">Завантажити звіт у PDF</button></div>
+    <div class="msg" id="rMsg" role="status"></div>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;font-size:14px;color:var(--mut);flex:1}
+footer{padding:18px 0 40px;font-size:13px;color:var(--mut);text-align:center}
+footer b{color:var(--blue)}
+</style>
+<section class="panel" id="p-druk">
+  <div class="box">
+    <h2>Друк у PDF</h2>
+    <p class="hint">Завантажується PDF-файл формату A4 — відкрийте й друкуйте. Для всього класу підготовка триває до хвилини.</p>
+    <div class="row" style="margin-bottom:12px"><label for="pw" style="font-weight:700">Учень:</label><select class="inp" id="pw"></select></div>
+    <div class="cards">
+      <div class="card"><h3>Зошит одного учня</h3><p>Обкладинка, очікувані результати з усіх предметів, перевірки та нотатки.</p><button class="btn pri" data-a="pOne">Завантажити</button></div>
+      <div class="card"><h3>Список класу і всі роботи</h3><p>Одна таблиця: усі учні та всі перевірки з датами за предметами. Альбомний А4.</p><button class="btn pri" data-a="pAll">Завантажити</button></div>
+      <div class="card"><h3>Зошити всіх учнів</h3><p>Окремий зошит для кожного учня одним файлом.</p><button class="btn" data-a="pEach">Завантажити</button></div>
+      <div class="card"><h3>Чистий бланк</h3><p>Порожній зошит учня для ведення від руки.</p><button class="btn" data-a="pBlank">Завантажити</button></div>
+    </div>
+    <div class="msg" id="pMsg" role="status"></div>
+  </div>
+  <div class="box">
+    <h3>Копія даних і перенесення</h3>
+    <p class="hint">Усе зберігається в цьому браузері. Щоб перенести зошит на інший комп’ютер або не втратити дані, збережіть копію у файл, а на іншому пристрої натисніть «Відновити з файлу».</p>
+    <div class="row"><button class="btn" data-a="bak">Зберегти копію у файл</button><label class="btn" for="imp" style="display:inline-flex;align-items:center">Відновити з файлу</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
+    <div class="msg" id="bMsg" role="status"></div>
+  </div>
+</section>
+</main>
+<footer class="wrap"><b>ai.lab.creative</b> · Зошит спостережень НУШ 1–4 · Автор: Галина Гайдай</footer>
+
+<script>
+{
+const HASHES=new Set(["e5cf0b8296ecfd2c9693", "60880049e2ce3f3daa18", "4e741e95f627c46585d3", "a5f9b5d155e26bee9f7b", "420dd20c7bc6074c5ed5", "1f1478b3e8219db2f58d", "83cabda06c9484437aff", "cab8d3b1d9d80b79b539", "f9f8036fdedcd4d2502f", "be92945e893726558988", "c7b49d089c96456c5441", "86beb579abc7eac23cef", "169ec3819011867ff040", "c611730c8604ab1e3414", "025428c56a66de94f966", "b3fe4b9e023eab72b972", "8e298298c50918a4e933", "a938a4516863d8e00975", "4851abcb6cade1128bfa", "a38aa025cb5030adf1e0", "76d26aeb5cb64b95abc7", "cf9b7053b49f4e134886", "6a8dfab7d58fa6a28960", "9d06954198133d11d17b", "15f99a59b7df63a5b08b", "751ea039eaaeff51472a", "a4b066fcd24ad2e84533", "c4499882d0bda8c23055", "9f33bb1b6556c27963fe", "33ec9df98603aab2d12c", "b5c43a6f93a2286c94d9", "c3affc7df4810ad5e4a1", "11d89778b91c3b8d0142", "f8dcdc4ae40849ce7072", "d21b28782801e770bb5f", "7bd17f0d45ae45f779eb", "a226add2945d624b0496", "c33e68c948fb41c83a63", "6d16bf695f671172e4c8", "49f1abbc3f82340c76d9", "dc29f277b0b53a366f2b", "f283f26dddb172eeeaa4", "597033d4fd64ab5f2878", "d03a9f88268aeea43ffb", "0b2c1852b09cffb5aaa5", "8aa2ff093ae2428f685a", "6274689b19d27da0efb1", "710786b13db60084ef76", "b2e7fe1f65392147feb8", "21f487072d675e6133e4", "42391b1a00c74ad7f769", "1cf5867fb89ceaf46e86", "915b9eacd4bb76d76f7c", "25f2d62ae2eddb181885", "d3cf2e0dc77bf4f118d2", "ea2a20e562b7b8798687", "33f791b4fe91c479066d", "cc3ec17420d3a744ff85", "93a521804fc98e8c4572", "84b06356581ff9587ea6", "5d8f54023edc9b7d78c6", "dda233c404bef5bb1266", "f05f9ea25d8b933e84f0", "d807187dcdfa98be6818", "1eabd22a124ad2341a69", "504a7f6b84b8a07fe4a7", "df144ad715ca14b2fddb", "645c9083964deb02ec79", "b84b06dd72cba7583d4e", "74633f03633fb78c7c80", "8afe2c33f36fab102d6a", "3d746dd81f34e595f8a3", "6b7d25b6c01837aa4aba", "b4b5f82372e194c76f84", "b595fda159d5bc7cdc03", "0280c90177c409f77d2c", "84200e22bc86da0212b4", "98da54acdcd4658db074", "0369ab45c8a860046b63", "c9fa767640897ddb7ebb", "bf22b251792fb883ccaa", "ab6b088b9f8e269c17de", "8e37617a65cb61e99a5d", "643333279f6e4c874c0f", "22c9d81ad7e1adf751b1", "18c1f819292a17201161", "939d56b694be4d880a94", "b4779806e461adf06150", "2d6385af40a29e5d55e9", "8d31d81250e72de9f923", "c662acc2911ec006cd1c", "a1db1daec1d8e931b04c", "ee94959831fdc748f0f8", "0625f5a3ab859bcab695", "ba69fab925c13da055a2", "49bcc79357cd8c9e4b56", "1ae3643abdf928ec5133", "80b1394736684929b5d5", "a49e3a9ee4418ef898a5", "8d2b8e8b768471bce95c"]);
+/* ---------- шкали та шаблони ---------- */
+const SC12=[{c:'З',t:'має значні успіхи'},{c:'П',t:'демонструє помітний прогрес'},{c:'Д',t:'досягає результату з допомогою вчителя'},{c:'Н',t:'ще потребує значної підтримки'}];
+const SC34=[{c:'В',t:'високий рівень'},{c:'Д',t:'достатній рівень'},{c:'С',t:'середній рівень'},{c:'П',t:'початковий рівень'}];
+const PCOL=['#2e8b57','#2f6fd6','#c98200','#c9423e'];
+const HAR=['Виявляє зацікавленість, активно бере участь у навчанні','Працює самостійно, доводить почате до кінця','Співпрацює з іншими, дотримується правил спільної роботи','Висловлює власну думку, ставить запитання','Виявляє ініціативу та творчість','Організовує себе й своє робоче місце'];
+const ART=['Співає, рухається під музику','Слухає музику й висловлює враження','Малює, ліпить, створює аплікації','Висловлюється про мистецькі твори'];
+const TECH=['Організовує робоче місце, дотримується безпеки','Виготовляє вироби за зразком і власним задумом','Добирає матеріали та інструменти'];
+const FIZ=['Виконує основні рухи та вправи','Дотримується правил безпеки та гри','Бере участь у рухливих іграх, діє в команді'];
+const ENG12=['Розуміє на слух короткі фрази та інструкції','Відповідає на прості запитання, називає предмети','Читає й розуміє знайомі слова та речення','Пише знайомі слова за зразком'];
+const ENG34=['Розуміє на слух короткі повідомлення та інструкції','Бере участь у короткому діалозі','Читає й розуміє короткі тексти','Пише короткі повідомлення за зразком','Використовує вивчену лексику й граматику'];
+const INF34=['Безпечно й відповідально працює в цифровому середовищі','Знаходить, оцінює й упорядковує інформацію','Складає алгоритми з повтореннями та розгалуженнями','Створює цифрові об’єкти: тексти, малюнки, презентації','Співпрацює в команді під час проєктів'];
+const LIT=['Читає вголос правильно, свідомо, виразно','Читає мовчки, розуміє й аналізує прочитане','Знаходить потрібну інформацію в тексті','Висловлює ставлення до прочитаного, характеризує персонажів','Переказує текст детально, стисло, вибірково','Вивчає напам’ять і виразно декламує вірші','Добирає книжки, працює з дитячою книжкою'];
+const UKR34=['Сприймає й розуміє усні тексти (аудіювання)','Бере участь у діалозі, висловлює й обґрунтовує думку','Будує усні та письмові висловлення','Правильно пише вивчені орфограми','Пише під диктування з дотриманням правил','Досліджує мовні одиниці: будова слова, частини мови, речення'];
+const YDS34=['Досліджує природу, проводить досліди, формулює висновки','Пояснює зв’язки в природі','Дбає про здоров’я та безпеку','Орієнтується на місцевості, працює з картою','Знає історію й культуру свого краю та України','Розуміє права й обов’язки, взаємодіє в громаді','Бережливо ставиться до довкілля'];
+const TPL={
+1:[{id:'ukr',n:'Українська мова (навчання грамоти)',r:['Уважно слухає, розуміє почуте, відповідає на запитання','Висловлюється на знайомі теми, бере участь у діалозі','Розрізняє звуки, ділить слова на склади','Знає букви, читає склади й слова','Читає короткі тексти, розуміє прочитане','Пише букви та їх з’єднання','Списує й пише під диктування слова та речення','Дотримується гігієнічних правил письма']},
+ {id:'mat',n:'Математика',r:['Лічить у межах 20, порівнює числа','Розуміє зміст додавання й віднімання','Додає й віднімає в межах 10 і 20','Розв’язує прості задачі','Порівнює предмети за довжиною, масою, місткістю','Розпізнає геометричні фігури','Орієнтується в просторі (ліворуч, праворуч, вище, нижче)']},
+ {id:'yds',n:'Я досліджую світ',r:['Спостерігає за об’єктами природи, називає їх','Розповідає про себе, родину, клас','Дотримується правил безпечної поведінки','Знає пори року, дні тижня, частини доби','Дбає про своє здоров’я та довкілля','Знає державні символи України']},
+ {id:'eng',n:'Англійська мова',r:['Розуміє на слух прості слова й інструкції','Вітається, називає себе, предмети, кольори','Повторює прості віршики й пісеньки']},
+ {id:'mys',n:'Мистецтво',r:ART},{id:'tech',n:'Дизайн і технології',r:TECH},{id:'fiz',n:'Фізична культура',r:FIZ}],
+2:[{id:'ukr',n:'Українська мова та читання',r:['Уважно слухає, розуміє й відтворює почуте (аудіювання)','Висловлює думки, бере участь у діалозі','Читає вголос правильно, свідомо, виразно','Читає мовчки, розуміє прочитане, відповідає на запитання','Вивчає напам’ять і виразно декламує вірші','Усно переказує текст','Пише розбірливо й охайно, правильно списує','Пише під диктування з дотриманням вивчених правил','Досліджує мовні одиниці (звук, буква, склад, слово, речення)','Створює власні усні та письмові висловлення']},
+ {id:'mat',n:'Математика',r:['Лічить, читає, записує й порівнює числа в межах 100','Знає таблиці додавання і віднімання, обчислює усно','Виконує письмові обчислення в межах 100','Розуміє зміст множення й ділення, знає вивчені таблиці','Розв’язує прості та складені задачі','Вимірює величини: довжину, масу, місткість, час, вартість','Розпізнає й будує геометричні фігури','Працює з даними: таблиці, схеми, діаграми']},
+ {id:'yds',n:'Я досліджую світ',r:['Спостерігає за природою, проводить прості досліди','Розповідає про себе, родину, школу, громаду','Дотримується правил здорового й безпечного життя','Орієнтується в часі та просторі (календар, план, карта)','Знає символи України, шанує традиції свого краю','Бережливо ставиться до природи та речей']},
+ {id:'inf',n:'Інформатика',r:['Безпечно працює з цифровими пристроями','Знаходить, упорядковує й порівнює інформацію','Складає й виконує прості алгоритми','Створює прості цифрові об’єкти (малюнок, текст)','Співпрацює з іншими під час роботи']},
+ {id:'eng',n:'Англійська мова',r:ENG12},{id:'mys',n:'Мистецтво',r:ART},{id:'tech',n:'Дизайн і технології',r:TECH},{id:'fiz',n:'Фізична культура',r:FIZ}],
+3:[{id:'ukr',n:'Українська мова',r:UKR34},{id:'lit',n:'Літературне читання',r:LIT},
+ {id:'mat',n:'Математика',r:['Читає, записує й порівнює числа в межах 1000','Знає таблиці множення й ділення, обчислює усно','Виконує письмові обчислення в межах 1000','Розв’язує прості та складені задачі','Працює з величинами, перетворює одиниці вимірювання','Розпізнає й будує фігури, обчислює периметр','Працює з виразами й рівняннями','Працює з даними: таблиці, діаграми']},
+ {id:'yds',n:'Я досліджую світ',r:YDS34},{id:'inf',n:'Інформатика',r:INF34},{id:'eng',n:'Англійська мова',r:ENG34},{id:'mys',n:'Мистецтво',r:ART},{id:'tech',n:'Дизайн і технології',r:TECH},{id:'fiz',n:'Фізична культура',r:FIZ}],
+4:[{id:'ukr',n:'Українська мова',r:UKR34},{id:'lit',n:'Літературне читання',r:LIT},
+ {id:'mat',n:'Математика',r:['Читає, записує й порівнює багатоцифрові числа','Виконує усні обчислення зручними способами','Виконує письмові обчислення з багатоцифровими числами','Розв’язує прості та складені задачі','Працює з величинами, перетворює одиниці вимірювання','Обчислює периметр і площу фігур','Знаходить частину від числа й число за частиною','Працює з даними: таблиці, діаграми']},
+ {id:'yds',n:'Я досліджую світ',r:YDS34},{id:'inf',n:'Інформатика',r:INF34},{id:'eng',n:'Англійська мова',r:ENG34},{id:'mys',n:'Мистецтво',r:ART},{id:'tech',n:'Дизайн і технології',r:TECH},{id:'fiz',n:'Фізична культура',r:FIZ}]};
+const tplFor=g=>[...TPL[g],{id:'har',n:'Характеристика навчальної діяльності',r:HAR}].map(s=>({id:s.id,n:s.n,r:[...s.r]}));
+const QUICK=['Діагностувальна робота','Аудіювання','Читання вголос','Читання мовчки','Читання напам’ять','Усний переказ','Списування','Диктант','Робота з мовними одиницями','Тематична перевірка'];
+
+/* ---------- стан ---------- */
+const KEY='zoshyt-nush-v1',UKEY='zoshyt-nush-key';
+const blank=()=>({v:1,cfg:{school:'',cls:'',teacher:'',year:'',grade:2},subj:tplFor(2),students:[],checks:[]});
+let S=blank(),P={};
+const ui={cs:null,os:null,ss:null,cur:null,del:null,rs:1};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid6=()=>Math.random().toString(36).slice(2,8);
+const fmt=d=>d?d.slice(8,10)+'.'+d.slice(5,7):'—';
+const semOf=d=>{const m=+String(d).slice(5,7);return m>=8||!m?1:2};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const LVs=()=>(+S.cfg.grade<=2?SC12:SC34);
+const ki=v=>LVs().findIndex(l=>l.c===v);
+const pp=sid=>P[sid]||(P[sid]={obs:{},notes:{},marks:{}});
+const subjN=id=>(S.subj.find(s=>s.id===id)||{n:'—'}).n;
+const checksOf=s=>S.checks.filter(c=>c.s===s).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const clsLabel=()=>S.cfg.cls||(S.cfg.grade+' клас');
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,P}));$('save').textContent='Збережено в цьому браузері ✓ · копію у файл — у вкладці «Друк і копія»'}catch(e){$('save').textContent='Не вдалося зберегти: браузер не дозволяє. Збережіть копію у файл.'}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.S&&j.S.cfg){S=j.S;P=j.P||{}}}catch(e){}}
+
+/* ---------- шапка ---------- */
+function ph(v,t){return v?esc(v):'<span class="ph">'+t+'</span>'}
+function renderHead(){
+  $('hCls').innerHTML=ph(S.cfg.cls?S.cfg.cls+' класу':'', 'вкажіть клас у налаштуваннях');
+  $('hSch').innerHTML=ph(S.cfg.school,'назва закладу');$('hTch').innerHTML=ph(S.cfg.teacher,'ПІБ');$('hYr').innerHTML=ph(S.cfg.year,'2026/2027');
+  $('stS').textContent=S.students.length;$('stC').textContent=S.checks.length;
+  const tot=S.students.length*S.checks.length;let f=0;S.students.forEach(s=>{const m=pp(s.id).marks;S.checks.forEach(c=>{if(m[c.id])f++})});
+  $('stF').textContent=(tot?Math.round(f/tot*100):0)+'%';
+  const t=today();const nx=[...S.checks].filter(c=>c.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];
+  $('next').innerHTML='<small>Найближча перевірка</small><div>'+(nx?esc(fmt(nx.d))+' · '+esc(nx.n)+' <small>('+esc(subjN(nx.s))+')</small>':S.checks.length?'усі заплановані перевірки проведено':'перевірок ще не додано')+'</div>';
+}
+function legend(id){$(id).innerHTML=LVs().map((l,i)=>'<span><span class="lv k'+i+'">'+l.c+'</span> '+l.t+'</span>').join('')}
+
+/* ---------- налаштування ---------- */
+function renderCfg(){
+  document.querySelectorAll('[data-cfg]').forEach(i=>{if(document.activeElement!==i)i.value=S.cfg[i.dataset.cfg]||''});
+  $('grade').value=String(S.cfg.grade);
+  $('scaleInfo').textContent=+S.cfg.grade<=2?'Шкала 1–2 класів: З, П, Д, Н (вербальне оцінювання).':'Шкала 3–4 класів: високий, достатній, середній, початковий рівні.';
+  if(!S.subj.some(s=>s.id===ui.ss))ui.ss=S.subj[0]&&S.subj[0].id;
+  $('sSubj').innerHTML=S.subj.map(s=>'<button class="chip" data-a="ss" data-id="'+esc(s.id)+'" aria-pressed="'+(s.id===ui.ss)+'">'+esc(s.n)+'</button>').join('');
+  const s=S.subj.find(x=>x.id===ui.ss);
+  if(!s){$('rlist').innerHTML='<p class="hint">Предметів немає. Додайте новий.</p>';$('subjName').value='';return}
+  if(document.activeElement!==$('subjName'))$('subjName').value=s.n;
+  $('delSubjB').className='btn sm'+(ui.del==='subj'?' warn':'');$('delSubjB').textContent=ui.del==='subj'?'Точно видалити?':'Видалити предмет';
+  $('rlist').innerHTML=s.r.map((t,i)=>'<div class="rr"><span>'+(i+1)+'.</span><input class="inp" data-r="'+i+'" value="'+esc(t)+'" aria-label="Результат '+(i+1)+'"><button class="x'+(ui.del==='r'+i?' sure':'')+'" data-a="delRes" data-id="'+i+'" aria-label="Видалити результат">'+(ui.del==='r'+i?'Так':'×')+'</button></div>').join('');
+}
+
+/* ---------- учні ---------- */
+function renderStudents(){
+  const L=S.students;
+  $('slist').innerHTML=L.length?L.map((s,i)=>'<li><span class="num">'+(i+1)+'.</span><input data-s="'+esc(s.id)+'" value="'+esc(s.name)+'" aria-label="Учень '+(i+1)+'"><button class="x'+(ui.del===s.id?' sure':'')+'" data-a="delS" data-id="'+esc(s.id)+'" aria-label="Видалити">'+(ui.del===s.id?'Видалити?':'×')+'</button></li>').join(''):'<li class="empty" style="grid-column:1/-1;border:0;background:none">Учнів ще не додано.</li>';
+}
+
+/* ---------- перевірки ---------- */
+function chips(id,cur,act,noHar){
+  $(id).innerHTML=S.subj.filter(s=>!noHar||s.id!=='har').map(s=>{const n=noHar?checksOf(s.id).length:0;return '<button class="chip" data-a="'+act+'" data-id="'+esc(s.id)+'" aria-pressed="'+(s.id===cur)+'">'+esc(s.n)+(n?' · '+n:'')+'</button>'}).join('');
+}
+function renderChecks(){
+  const subs=S.subj.filter(s=>s.id!=='har');
+  if(!subs.some(s=>s.id===ui.cs))ui.cs=subs[0]&&subs[0].id;
+  chips('cSubj',ui.cs,'cs',true);legend('leg1');
+  const C=checksOf(ui.cs),L=S.students,LV=LVs();
+  if(!C.length)$('cTable').innerHTML='<div class="empty">З цього предмета перевірок ще немає. Додайте першу нижче.</div>';
+  else if(!L.length)$('cTable').innerHTML='<div class="empty">Спершу додайте учнів у вкладці «Учні».</div>';
+  else{
+    let h='<table class="grid"><thead><tr><th class="nm">Учень</th>'+C.map(c=>'<th>'+esc(c.n)+'<small>'+esc(fmt(c.d))+'</small><span class="kind '+(c.k==='dr'?'dr':'')+'">'+(c.k==='dr'?'ДР':'перевірка')+'</span></th>').join('')+'</tr></thead><tbody>';
+    h+=L.map((s,i)=>'<tr><td class="nm">'+(i+1)+'. '+esc(s.name)+'</td>'+C.map(c=>{const v=pp(s.id).marks[c.id]||'',k=ki(v);return '<td><button class="cell'+(k>=0?' on k'+k:'')+'" data-a="cell" data-s="'+esc(s.id)+'" data-c="'+esc(c.id)+'" aria-label="'+esc(s.name+', '+c.n)+'">'+esc(v)+'</button></td>'}).join('')+'</tr>').join('');
+    h+='<tr class="sum"><td class="nm">Разом</td>'+C.map(c=>{const cnt={};L.forEach(s=>add(cnt,pp(s.id).marks[c.id]));return '<td>'+LV.map(l=>cnt[l.c]?l.c+': '+cnt[l.c]:'').filter(Boolean).join(' ')+'<div class="mbar">'+LV.map((l,i)=>cnt[l.c]?'<i style="width:'+(cnt[l.c]/L.length*100)+'%;background:'+PCOL[i]+'"></i>':'').join('')+'</div></td>'}).join('')+'</tr>';
+    $('cTable').innerHTML=h+'</tbody></table>';
+  }
+  $('quick').innerHTML=subs.length?QUICK.map(q=>'<button class="chip" data-a="quick" data-id="'+esc(q)+'">+ '+esc(q)+'</button>').join(''):'';
+  $('cEdit').innerHTML=C.length?C.map(c=>'<div class="ed"><input class="inp" type="date" data-ce="d" data-id="'+esc(c.id)+'" value="'+esc(c.d)+'" aria-label="Дата"><input class="inp nmI" data-ce="n" data-id="'+esc(c.id)+'" value="'+esc(c.n)+'" aria-label="Назва перевірки"><select class="inp" data-ce="k" data-id="'+esc(c.id)+'" aria-label="Вид"><option value="dr"'+(c.k==='dr'?' selected':'')+'>Діагностувальна робота</option><option value="pot"'+(c.k!=='dr'?' selected':'')+'>Перевірка виду діяльності</option></select><button class="x'+(ui.del===c.id?' sure':'')+'" data-a="delC" data-id="'+esc(c.id)+'" aria-label="Видалити перевірку">'+(ui.del===c.id?'Так':'×')+'</button></div>').join(''):'<p class="hint">Перевірок немає.</p>';
+}
+
+/* ---------- спостереження ---------- */
+function renderObs(){
+  const L=S.students;legend('leg2');
+  if(!ui.cur||!L.some(s=>s.id===ui.cur))ui.cur=L[0]?L[0].id:null;
+  if(!S.subj.some(s=>s.id===ui.os))ui.os=S.subj[0]&&S.subj[0].id;
+  $('who').innerHTML=L.map((s,i)=>'<option value="'+esc(s.id)+'"'+(s.id===ui.cur?' selected':'')+'>'+(i+1)+'. '+esc(s.name)+'</option>').join('');
+  chips('oSubj',ui.os,'os',false);
+  if(!ui.cur){$('oBody').innerHTML='<div class="empty">Спершу додайте учнів у вкладці «Учні».</div>';return}
+  const sub=S.subj.find(s=>s.id===ui.os);if(!sub){$('oBody').innerHTML='';return}
+  const p=pp(ui.cur),LV=LVs();
+  const seg=(i,sem)=>'<div class="seg"><span>'+(sem===1?'I сем':'II сем')+'</span>'+LV.map((l,k)=>{const on=p.obs[sub.id+'|'+i+'|'+sem]===l.c;return '<button class="'+(on?'on k'+k:'')+'" data-a="obs" data-k="'+esc(sub.id)+'|'+i+'|'+sem+'" data-v="'+l.c+'" title="'+l.t+'" aria-pressed="'+on+'">'+l.c+'</button>'}).join('')+'</div>';
+  let h='<div class="hd"><span>Очікуваний результат</span><span>I семестр</span><span>II семестр</span></div>';
+  h+=sub.r.map((t,i)=>'<div class="res"><div class="t">'+(i+1)+'. '+esc(t)+'</div>'+seg(i,1)+seg(i,2)+'</div>').join('');
+  const C=checksOf(sub.id);
+  if(C.length)h+='<h3 style="margin-top:16px">Перевірки з предмета</h3><div class="dr">'+C.map(c=>{const v=p.marks[c.id],k=ki(v);return '<div>'+esc(fmt(c.d))+' · '+esc(c.n)+' '+(k>=0?'<span class="lv k'+k+'">'+esc(v)+'</span>':'<span style="color:var(--mut)">—</span>')+'</div>'}).join('')+'</div>';
+  h+='<div class="notes">'+[1,2].map(sem=>'<label><b style="font-size:14px">Нотатки, '+(sem===1?'I':'II')+' семестр</b><textarea class="inp" data-note="'+esc(sub.id)+'|'+sem+'" placeholder="Що вдається, над чим працюємо…">'+esc(p.notes[sub.id+'|'+sem]||'')+'</textarea></label>').join('')+'</div>';
+  $('oBody').innerHTML=h;
+}
+
+/* ---------- звіт ---------- */
+function add(cnt,v){if(v)cnt[v]=(cnt[v]||0)+1}
+function nOf(cnt){return LVs().reduce((s,l)=>s+(cnt[l.c]||0),0)}
+function bar(cnt){const t=nOf(cnt);if(!t)return '<div class="sbar"></div>';return '<div class="sbar">'+LVs().map((l,i)=>{const v=cnt[l.c]||0;if(!v)return '';const p=v/t;return '<i style="width:'+(p*100)+'%;background:'+PCOL[i]+'" title="'+l.t+': '+v+'">'+(p>=.12?l.c+' '+Math.round(p*100)+'%':p>=.06?l.c:'')+'</i>'}).join('')+'</div>'}
+function rowsHtml(rows){return rows.map(r=>'<div class="brow"><div class="bl">'+esc(r.l)+(r.sub?'<small>'+esc(r.sub)+'</small>':'')+'</div>'+bar(r.cnt)+'<div class="bn">'+nOf(r.cnt)+'</div></div>').join('')}
+function reportData(sem){
+  const L=S.students,tot={},LV=LVs();const acc=cnt=>LV.forEach(l=>{if(cnt[l.c])tot[l.c]=(tot[l.c]||0)+cnt[l.c]});
+  const bySubj=S.subj.map(s=>{const cnt={};L.forEach(st=>{const o=pp(st.id).obs;s.r.forEach((_,i)=>add(cnt,o[s.id+'|'+i+'|'+sem]))});acc(cnt);return {l:s.n,cnt}});
+  const byCheck=S.subj.map(s=>({s,C:checksOf(s.id).filter(c=>semOf(c.d)===sem)})).filter(g=>g.C.length).map(g=>({n:g.s.n,rows:g.C.map(c=>{const cnt={};L.forEach(st=>add(cnt,pp(st.id).marks[c.id]));acc(cnt);return {l:c.n,sub:fmt(c.d),cnt}})}));
+  const byStud=L.map(st=>{const cnt={},p=pp(st.id);Object.keys(p.obs).forEach(k=>{if(k.endsWith('|'+sem))add(cnt,p.obs[k])});S.checks.forEach(c=>{if(semOf(c.d)===sem)add(cnt,p.marks[c.id])});return {l:st.name,cnt}});
+  return {tot,bySubj,byCheck,byStud};
+}
+function kpHtml(d,T){return '<div class="kp">'+LVs().map((l,i)=>{const v=d.tot[l.c]||0;return '<div style="background:'+PCOL[i]+'"><b>'+Math.round(v/T*100)+'%</b>'+l.t+' · '+v+'</div>'}).join('')+'</div>'}
+function renderReport(){
+  const sem=ui.rs;
+  $('rSem').innerHTML=[1,2].map(s=>'<button class="chip" data-a="rs" data-id="'+s+'" aria-pressed="'+(s===sem)+'">'+(s===1?'I семестр':'II семестр')+'</button>').join('');
+  const d=reportData(sem),T=nOf(d.tot);
+  if(!T){$('rBody').innerHTML='<div class="empty">За '+(sem===1?'I':'II')+' семестр ще немає позначок. Відзначте рівні у вкладках «Перевірки» чи «Спостереження».</div>';return}
+  let h=kpHtml(d,T);const subj=d.bySubj.filter(r=>nOf(r.cnt));
+  if(subj.length)h+='<div class="rsec"><h3>Досягнення за предметами (очікувані результати)</h3>'+rowsHtml(subj)+'</div>';
+  if(d.byCheck.length)h+='<div class="rsec"><h3>Перевірки та діагностувальні роботи</h3>'+d.byCheck.map(g=>'<div class="grpT">'+esc(g.n)+'</div>'+rowsHtml(g.rows)).join('')+'</div>';
+  h+='<div class="rsec"><h3>Досягнення кожного учня</h3>'+rowsHtml(d.byStud)+'</div>';
+  $('rBody').innerHTML=h+'<div class="legend">'+LVs().map((l,i)=>'<span><span class="lv k'+i+'">'+l.c+'</span> '+l.t+'</span>').join('')+'</div>';
+}
+function renderPrintSel(){
+  const cur=$('pw').value;
+  $('pw').innerHTML=S.students.length?S.students.map((s,i)=>'<option value="'+esc(s.id)+'"'+(s.id===cur?' selected':'')+'>'+(i+1)+'. '+esc(s.name)+'</option>').join(''):'<option value="">учнів ще немає</option>';
+}
+function renderAll(){renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
+
+/* ---------- PDF ---------- */
+const PCSS='.pdfroot{font:10.5pt/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff}.pdfroot table{width:100%;border-collapse:collapse;margin-bottom:2mm}.pdfroot th,.pdfroot td{border:1px solid #333;padding:2px 5px;vertical-align:top;text-align:left}.pdfroot th{background:#eef2fa;font-size:9pt}.pdfroot .c{text-align:center;width:16mm;font-weight:bold}.pdfroot .n{width:8mm;text-align:center}.pdfroot .sm{font-size:9pt}.pdfroot .sm th{text-align:center}.pdfroot h2{font-size:12.5pt;margin:4mm 0 2mm;color:#1d3f8a}.pdfroot .run{font-size:9pt;color:#444;border-bottom:1px solid #999;margin:0 0 3mm;padding-bottom:1mm}.pdfroot .nt{font-size:9.5pt;margin-bottom:2mm}.pdfroot .ln{display:block;border-bottom:1px solid #999;height:6mm}.pdfroot .lg{font-size:8.5pt;color:#333;margin-top:3mm}.pdfroot .ft{font-size:8pt;color:#777;margin-top:2mm}.pdfroot .cov{display:flex;align-items:center;justify-content:center}.pdfroot .frame{border:2.5px solid #1d3f8a;border-radius:10mm;padding:20mm 14mm;text-align:center;width:100%}.pdfroot .frame h1{font-size:30pt;color:#1d3f8a;margin:0 0 10mm}.pdfroot .frame p{font-size:14pt;margin:3mm 0}.pdfroot .frame .nm{font-size:20pt;font-weight:bold;border-bottom:1.5px solid #000;margin:6mm 10mm 10mm;min-height:12mm}.pdfroot .frame .br{font-size:9pt;color:#777;margin-top:14mm}.pdfroot .all{font-size:8.5pt;table-layout:fixed}.pdfroot .all th,.pdfroot .all td{padding:2px 3px}.pdfroot .all .pib{width:58mm}.pdfroot .all .grp{background:#dfe7f6;text-align:center}.pdfroot .all .ck{font-weight:600;font-size:7.5pt;text-align:center;vertical-align:bottom;overflow-wrap:anywhere}.pdfroot .all .ck span,.pdfroot .all .ck b{display:block}.pdfroot .all .c{width:auto}.pdfroot .rh{font-size:17pt;color:#1d3f8a;margin:0 0 2mm}.pdfroot .rsec{margin-top:4mm}.pdfroot h3{font-size:12pt;margin:0 0 1.5mm;color:#1d3f8a}.pdfroot .grpT{font-weight:bold;margin:2.5mm 0 1mm}.pdfroot .brow{display:grid;grid-template-columns:62mm 1fr 9mm;gap:3mm;align-items:center;margin:1mm 0}.pdfroot .bl{font-size:9.5pt}.pdfroot .bl small{color:#555;margin-left:2mm}.pdfroot .bn{text-align:right;font-size:9pt}.pdfroot .sbar{display:flex;height:15px;border:1px solid #aaa;background:#f2f2f2}.pdfroot .sbar i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:7.5pt;font-weight:bold;font-style:normal;white-space:nowrap;overflow:hidden}.pdfroot .kp{display:flex;gap:3mm;margin:3mm 0}.pdfroot .kp div{flex:1;border-radius:3mm;padding:2mm 3mm;color:#fff;font-size:8.5pt}.pdfroot .kp b{display:block;font-size:16pt}';
+const legTxt=()=>'<p class="lg">'+LVs().map(l=>'<b>'+l.c+'</b> — '+l.t).join('; ')+'.</p><p class="ft">ai.lab.creative · Зошит спостережень НУШ 1–4 · Автор: Галина Гайдай</p>';
+const runTxt=()=>esc([S.cfg.school,S.cfg.teacher?'Класний керівник: '+S.cfg.teacher:'',S.cfg.year?S.cfg.year+' н. р.':''].filter(Boolean).join(' · '));
+function secStudent(name,p,isBlank){
+  const cov='<div class="cov"><div class="frame"><h1>Зошит спостережень</h1><p>учня (учениці) '+esc(clsLabel())+' класу</p><div class="nm">'+(isBlank?'&nbsp;':esc(name))+'</div><p>'+esc(S.cfg.school)+'</p><p>Класний керівник: <b>'+esc(S.cfg.teacher)+'</b></p><p>'+esc(S.cfg.year)+(S.cfg.year?' навчальний рік':'')+'</p><div class="br">ai.lab.creative · Автор: Галина Гайдай</div></div></div>';
+  const U=['<div class="run">'+(isBlank?'Учень: ______________________________':esc(name))+' · '+esc(clsLabel())+' клас</div>'];
+  S.subj.forEach(s=>{
+    let h='<h2>'+esc(s.n)+'</h2><table><tr><th class="n">№</th><th>Очікуваний результат</th><th class="c">I сем.</th><th class="c">II сем.</th></tr>'+s.r.map((t,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+esc(t)+'</td><td class="c">'+(isBlank?'':esc(p.obs[s.id+'|'+i+'|1']||''))+'</td><td class="c">'+(isBlank?'':esc(p.obs[s.id+'|'+i+'|2']||''))+'</td></tr>').join('')+'</table>';
+    const C=checksOf(s.id);
+    if(C.length)h+='<table class="sm"><tr><th>Перевірка</th>'+C.map(c=>'<th>'+esc(c.n)+'<br>'+esc(fmt(c.d))+'</th>').join('')+'</tr><tr><td>Рівень</td>'+C.map(c=>'<td class="c">'+(isBlank?'':esc(p.marks[c.id]||''))+'</td>').join('')+'</tr></table>';
+    const n1=isBlank?'':p.notes[s.id+'|1']||'',n2=isBlank?'':p.notes[s.id+'|2']||'';
+    h+='<div class="nt"><div><i>Нотатки, I сем.:</i> '+esc(n1)+(n1?'':'<span class="ln"></span><span class="ln"></span>')+'</div><div><i>Нотатки, II сем.:</i> '+esc(n2)+(n2?'':'<span class="ln"></span><span class="ln"></span>')+'</div></div>';
+    U.push(h);
+  });
+  U.push(legTxt());return [[cov],U];
+}
+function secClass(){
+  const L=S.students,G=S.subj.map(s=>({s,C:checksOf(s.id)})).filter(g=>g.C.length);
+  const head='<tr><th rowspan="2" class="n">№</th><th rowspan="2" class="pib">Прізвище, ім’я учня</th>'+G.map(g=>'<th colspan="'+g.C.length+'" class="grp">'+esc(g.s.n)+'</th>').join('')+'</tr><tr>'+G.map(g=>g.C.map(c=>'<th class="ck"><span>'+esc(c.n)+'</span><b>'+esc(fmt(c.d))+'</b></th>').join('')).join('')+'</tr>';
+  const rows=L.map((st,i)=>'<tr><td class="n">'+(i+1)+'</td><td class="pib">'+esc(st.name)+'</td>'+G.map(g=>g.C.map(c=>'<td class="c">'+esc(pp(st.id).marks[c.id]||'')+'</td>').join('')).join('')+'</tr>');
+  return [['<h2 style="margin-top:0">Зведена відомість перевірок і діагностувальних робіт · '+esc(clsLabel())+' клас</h2><p class="run">'+runTxt()+'</p>',{cls:'all',head,rows},legTxt()]];
+}
+function repUnits(sem){
+  const d=reportData(sem),T=nOf(d.tot);
+  const U=['<h1 class="rh">Звіт про досягнення учнів '+esc(clsLabel())+' класу</h1><p class="run">'+(sem===1?'I':'II')+' семестр · '+runTxt()+'</p>'];
+  if(!T){U.push('<p>За цей семестр ще немає позначок.</p>');return [U]}
+  U.push(kpHtml(d,T));
+  const R=rs=>rs.map(r=>rowsHtml([r]));const subj=d.bySubj.filter(r=>nOf(r.cnt));
+  if(subj.length){const r=R(subj);U.push('<div class="rsec"><h3>Досягнення за предметами (очікувані результати)</h3>'+r[0]+'</div>',...r.slice(1))}
+  d.byCheck.forEach((g,gi)=>{const r=R(g.rows);U.push((gi===0?'<div class="rsec"><h3>Перевірки та діагностувальні роботи</h3></div>':'')+'<div class="grpT">'+esc(g.n)+'</div>'+r[0],...r.slice(1))});
+  const r=R(d.byStud);if(r.length)U.push('<div class="rsec"><h3>Досягнення кожного учня</h3>'+r[0]+'</div>',...r.slice(1));
+  U.push(legTxt());return [U];
+}
+let libP=null;
+function loadLibs(){if(window.html2canvas&&window.jspdf)return Promise.resolve();return libP||(libP=Promise.all(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].map(src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)}))).catch(e=>{libP=null;throw e}))}
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const fname=s=>s.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+let busyPdf=false;
+async function savePdf(name,sections,land,msgId){
+  const m=$(msgId);if(busyPdf){m.textContent='Зачекайте, попередній PDF ще готується.';return}
+  busyPdf=true;m.textContent='Готую PDF…';
+  try{await loadLibs()}catch(e){m.textContent='Не вдалося підготувати PDF. Перевірте інтернет і спробуйте ще раз.';busyPdf=false;return}
+  const W=land?277:190,H=land?190:277;
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:-30000px;top:0;width:'+W+'mm';
+  host.innerHTML='<style>'+PCSS+'.pdfroot .cov{height:'+(H-8)+'mm}</style>';document.body.appendChild(host);
+  const pages=[];let pg=null;
+  const mk=()=>{pg=document.createElement('div');pg.className='pdfroot';pg.style.cssText='width:'+W+'mm;height:'+H+'mm;overflow:hidden;box-sizing:border-box;display:flow-root';host.appendChild(pg);pages.push(pg)};
+  const fits=()=>pg.scrollHeight<=pg.clientHeight+1;
+  const newT=u=>{const w=document.createElement('div');w.innerHTML='<table class="'+u.cls+'"><thead>'+u.head+'</thead><tbody></tbody></table>';pg.appendChild(w);return {w,b:w.querySelector('tbody')}};
+  try{
+    for(const sec of sections){mk();
+      for(const u of sec){
+        if(typeof u==='string'){const w=document.createElement('div');w.innerHTML=u;pg.appendChild(w);if(!fits()&&pg.childNodes.length>1){w.remove();mk();pg.appendChild(w)}}
+        else{let t=newT(u);for(const r of u.rows){t.b.insertAdjacentHTML('beforeend',r);if(!fits()){if(t.b.children.length===1&&pg.childNodes.length>1){t.w.remove();mk();pg.appendChild(t.w)}else if(t.b.children.length>1){t.b.lastElementChild.remove();mk();t=newT(u);t.b.insertAdjacentHTML('beforeend',r)}}}}
+      }
+    }
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'landscape':'portrait'});
+    for(let i=0;i<pages.length;i++){m.textContent='Готую PDF… сторінка '+(i+1)+' з '+pages.length;const c=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',10,10,W,H)}
+    download(name,pdf.output('blob'));m.textContent='PDF «'+name+'» збережено ('+pages.length+' стор.) — шукайте в «Завантаженнях».';
+  }catch(e){m.textContent='Не вдалося зберегти PDF. Спробуйте ще раз.'}
+  finally{host.remove();busyPdf=false}
+}
+
+/* ---------- події ---------- */
+const cycle=v=>{const o=['',...LVs().map(l=>l.c)];return o[(o.indexOf(v||'')+1)%o.length]};
+const needS=id=>{if(!S.students.length){$(id).textContent='Спершу додайте учнів у вкладці «Учні».';return true}return false};
+const clsF=()=>fname(clsLabel()+' клас');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(ui.del&&!['delS','delC','delRes','delSubj'].includes(a)){ui.del=null;renderAll()}
+  if(a==='addS'){const names=$('newS').value.split(/\r?\n/).map(x=>x.replace(/^\s*\d+[\s.)\t:-]*/,'').replace(/\t+/g,' ').replace(/\s{2,}/g,' ').trim()).filter(Boolean);names.forEach(n=>S.students.push({id:uid6(),name:n}));$('newS').value='';if(names.length){save();renderAll()}}
+  else if(a==='sortS'){S.students.sort((x,y)=>x.name.localeCompare(y.name,'uk'));save();renderAll()}
+  else if(a==='delS'){if(ui.del!==id){ui.del=id;renderStudents();return}S.students=S.students.filter(s=>s.id!==id);delete P[id];ui.del=null;save();renderAll()}
+  else if(a==='ss'){ui.ss=id;renderCfg()}
+  else if(a==='addRes'){const s=S.subj.find(x=>x.id===ui.ss);if(s){s.r.push('Новий очікуваний результат');save();renderCfg()}}
+  else if(a==='delRes'){const s=S.subj.find(x=>x.id===ui.ss);if(!s)return;if(ui.del!=='r'+id){ui.del='r'+id;renderCfg();return}
+    const i=+id;s.r.splice(i,1);Object.values(P).forEach(p=>{[1,2].forEach(sem=>{for(let j=i;j<=s.r.length;j++){const nk=p.obs[s.id+'|'+(j+1)+'|'+sem];if(nk)p.obs[s.id+'|'+j+'|'+sem]=nk;else delete p.obs[s.id+'|'+j+'|'+sem]}})});ui.del=null;save();renderAll()}
+  else if(a==='addSubj'){const nid='s'+uid6();S.subj.splice(Math.max(0,S.subj.length-1),0,{id:nid,n:'Новий предмет',r:['Новий очікуваний результат']});ui.ss=nid;save();renderAll();$('subjName').focus();$('subjName').select()}
+  else if(a==='delSubj'){if(ui.del!=='subj'){ui.del='subj';renderCfg();return}S.subj=S.subj.filter(s=>s.id!==ui.ss);S.checks=S.checks.filter(c=>c.s!==ui.ss);ui.del=null;save();renderAll()}
+  else if(a==='resetSubj'){const t=tplFor(+S.cfg.grade).find(x=>x.id===ui.ss),s=S.subj.find(x=>x.id===ui.ss);if(t&&s){s.n=t.n;s.r=t.r;save();renderAll();$('sMsg').textContent='Перелік предмета повернуто до стандартного.'}else $('sMsg').textContent='Для власного предмета стандартного переліку немає.'}
+  else if(a==='cs'){ui.cs=id;renderChecks()}
+  else if(a==='os'){ui.os=id;renderObs()}
+  else if(a==='cell'){const p=pp(b.dataset.s);const v=cycle(p.marks[b.dataset.c]);if(v)p.marks[b.dataset.c]=v;else delete p.marks[b.dataset.c];save();renderChecks();renderHead();renderReport()}
+  else if(a==='addC'||a==='quick'){if(!ui.cs)return;const n=a==='quick'?id:'Нова перевірка';S.checks.push({id:'c'+uid6(),s:ui.cs,d:today(),n,k:/Діагност/.test(n)||a==='addC'?'dr':'pot'});save();renderChecks();renderHead()}
+  else if(a==='delC'){if(ui.del!==id){ui.del=id;renderChecks();return}S.checks=S.checks.filter(c=>c.id!==id);ui.del=null;save();renderChecks();renderHead();renderReport()}
+  else if(a==='obs'){const p=pp(ui.cur),k=b.dataset.k;if(p.obs[k]===b.dataset.v)delete p.obs[k];else p.obs[k]=b.dataset.v;save();renderObs();renderReport()}
+  else if(a==='prev'||a==='next'){const L=S.students;if(!L.length)return;let i=L.findIndex(s=>s.id===ui.cur);i=(i+(a==='next'?1:-1)+L.length)%L.length;ui.cur=L[i].id;renderObs()}
+  else if(a==='rs'){ui.rs=+id;renderReport()}
+  else if(a==='pRep'){savePdf(fname('Звіт про досягнення '+clsLabel()+' '+(ui.rs===1?'I':'II')+' семестр')+'.pdf',repUnits(ui.rs),false,'rMsg')}
+  else if(a==='pOne'){if(needS('pMsg'))return;const s=S.students.find(x=>x.id===$('pw').value);if(s)savePdf(fname('Зошит спостережень - '+s.name)+'.pdf',secStudent(s.name,pp(s.id),false),false,'pMsg')}
+  else if(a==='pAll'){if(needS('pMsg'))return;if(!S.checks.length){$('pMsg').textContent='Спершу додайте перевірки у вкладці «Перевірки».';return}savePdf('Зведена відомість '+clsF()+'.pdf',secClass(),true,'pMsg')}
+  else if(a==='pEach'){if(needS('pMsg'))return;savePdf('Зошити спостережень '+clsF()+'.pdf',S.students.flatMap(s=>secStudent(s.name,pp(s.id),false)),false,'pMsg')}
+  else if(a==='pBlank'){savePdf('Зошит спостережень - чистий бланк.pdf',secStudent('',{obs:{},notes:{},marks:{}},true),false,'pMsg')}
+  else if(a==='bak'){download('Зошит спостережень '+clsF()+' - копія '+today()+'.json',new Blob([JSON.stringify({app:'zoshyt-nush',S,P},null,1)],{type:'application/json'}));$('bMsg').textContent='Копію збережено у «Завантаження». Зберігайте її на флешці чи в хмарі.'}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.cfg){S.cfg[t.dataset.cfg]=t.value;save();renderHead()}
+  else if(t.dataset.s&&t.tagName==='INPUT'){const s=S.students.find(x=>x.id===t.dataset.s);if(s){s.name=t.value;save()}}
+  else if(t.dataset.note){pp(ui.cur).notes[t.dataset.note]=t.value;save()}
+  else if(t.dataset.r!==undefined){const s=S.subj.find(x=>x.id===ui.ss);if(s){s.r[+t.dataset.r]=t.value;save()}}
+  else if(t.id==='subjName'){const s=S.subj.find(x=>x.id===ui.ss);if(s){s.n=t.value;save()}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='grade'){const g=+t.value;if(g===+S.cfg.grade)return;
+    const hasMarks=Object.values(P).some(p=>Object.keys(p.obs).length||Object.keys(p.marks).length);
+    const sameScale=(g<=2)===(+S.cfg.grade<=2);
+    if(hasMarks&&!sameScale&&!confirm('Для '+g+' класу інша шкала оцінювання. Усі поставлені позначки буде очищено. Продовжити?')){t.value=String(S.cfg.grade);return}
+    if(hasMarks&&!sameScale)Object.values(P).forEach(p=>{p.obs={};p.marks={}});
+    const keepIds=new Set(S.checks.map(c=>c.s));S.cfg.grade=g;
+    const old=S.subj;S.subj=tplFor(g);old.forEach(s=>{if(!S.subj.some(x=>x.id===s.id)&&keepIds.has(s.id))S.subj.splice(S.subj.length-1,0,s)});
+    S.checks=S.checks.filter(c=>S.subj.some(s=>s.id===c.s));
+    save();renderAll();$('sMsg').textContent='Перелік предметів і результатів оновлено для '+g+' класу.'}
+  else if(t.dataset.ce){const c=S.checks.find(x=>x.id===t.dataset.id);if(c){c[t.dataset.ce]=t.value;save();renderChecks();renderHead();renderReport()}}
+  else if(t.id==='who'){ui.cur=t.value;renderObs()}
+  else if(t.dataset.s||t.id==='subjName'||t.dataset.r!==undefined){renderAll()}
+  else if(t.id==='imp'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!j.S||!j.S.cfg||!Array.isArray(j.S.students))throw 0;S=j.S;P=j.P||{};save();renderAll();$('bMsg').textContent='Дані відновлено з файлу.'}catch(x){$('bMsg').textContent='Це не файл копії зошита.'}t.value=''};r.readAsText(t.files[0])}
+});
+
+/* ---------- вкладки ---------- */
+const TABS=['nalashtuvannia','uchni','perevirky','sposterezhennya','zvit','druk'];
+function route(){
+  const h=(location.hash||'').slice(1);
+  const tab=TABS.includes(h)?h:(S.cfg.school||S.students.length?'perevirky':'nalashtuvannia');
+  TABS.forEach(t=>$('p-'+t).classList.toggle('on',t===tab));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+addEventListener('hashchange',route);
+
+/* ---------- код доступу ---------- */
+function sha256(s){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  const b=new TextEncoder().encode(s),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=128;const bl=l*8;m[n-4]=bl>>>24;m[n-3]=bl>>>16&255;m[n-2]=bl>>>8&255;m[n-1]=bl&255;
+  let H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const w=new Array(64);const r=(x,k)=>x>>>k|x<<(32-k);
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=m[o+i*4]<<24|m[o+i*4+1]<<16|m[o+i*4+2]<<8|m[o+i*4+3];
+    for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(c,17)^r(c,19)^c>>>10))|0}
+    let [A,B,C,D,E,F,G,Hh]=H;
+    for(let i=0;i<64;i++){const t1=(Hh+(r(E,6)^r(E,11)^r(E,25))+(E&F^~E&G)+K[i]+w[i])|0,t2=((r(A,2)^r(A,13)^r(A,22))+(A&B^A&C^B&C))|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+    H=[H[0]+A|0,H[1]+B|0,H[2]+C|0,H[3]+D|0,H[4]+E|0,H[5]+F|0,H[6]+G|0,H[7]+Hh|0]}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const hcode=c=>sha256('ailab-zoshyt-nush:'+c.toUpperCase().replace(/[^A-Z0-9]/g,'')).slice(0,20);
+function unlock(){$('gate').classList.add('off')}
+let saved=null;try{saved=localStorage.getItem(UKEY)}catch(e){}
+if(saved&&HASHES.has(saved))unlock();
+$('gform').addEventListener('submit',e=>{e.preventDefault();const c=$('gcode').value.trim();if(!c){$('gerr').textContent='Введіть код.';return}
+  const h=hcode(c);if(HASHES.has(h)){try{localStorage.setItem(UKEY,h)}catch(x){}unlock();$('gerr').textContent=''}else $('gerr').textContent='Код не підходить. Перевірте, чи правильно його введено.'});
+
+load();renderAll();route();
+}
+</script>
+</body>
+</html>
