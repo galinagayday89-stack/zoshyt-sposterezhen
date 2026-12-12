@@ -129,6 +129,7 @@ textarea.inp{width:100%;min-height:110px;resize:vertical}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 4px;padding:0;list-style:none;counter-reset:s}
 .steps li{background:var(--blue2);border-radius:12px;padding:12px 12px 12px 44px;position:relative;font-size:14px;counter-increment:s}
 .steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px;border:2px dashed var(--blue);border-radius:12px;background:#fff}.demo>div:first-child{flex:1 1 320px;font-size:15px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .form label{display:grid;gap:4px;font-weight:700;font-size:14px}
 .rlist .rr{display:flex;gap:6px;align-items:center;margin-bottom:6px}
@@ -145,6 +146,11 @@ textarea.inp{width:100%;min-height:110px;resize:vertical}
       <li>Додайте свої перевірки й діагностувальні роботи з датами.</li>
       <li>Позначайте рівні, дивіться звіт і друкуйте в PDF.</li>
     </ol>
+    <div class="demo">
+      <div><b>Хочете спершу спробувати?</b> Заповніть зошит вигаданим класом: учні, перевірки й позначки з’являться одразу. Потім демо-клас можна прибрати.</div>
+      <div class="row"><button class="btn pri" data-a="demoOn" id="demoOn">Заповнити демо-класом</button><button class="btn" data-a="demoOff" id="demoOff">Прибрати демо-клас</button></div>
+    </div>
+    <div class="msg" id="dMsg" role="status"></div>
   </div>
   <div class="box">
     <h3>Дані класу</h3>
@@ -457,7 +463,28 @@ function renderPrintSel(){
   const cur=$('pw').value;
   $('pw').innerHTML=S.students.length?S.students.map((s,i)=>'<option value="'+esc(s.id)+'"'+(s.id===cur?' selected':'')+'>'+(i+1)+'. '+esc(s.name)+'</option>').join(''):'<option value="">учнів ще немає</option>';
 }
-function renderAll(){renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
+function renderAll(){renderDemo();renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
+
+
+/* ---------- демо-клас ---------- */
+const DKEY='zoshyt-nush-before-demo';
+const DNAMES=['Барвінок Максим','Беркут Євген','Веселка Христина','Вітерець Андрій','Волошка Ірина','Горішок Богдан','Дубок Тарас','Зірочка Анна','Калинка Софія','Каштан Остап','Кленко Іван','Конвалія Аліна','Ластівка Дарина','Лілея Вероніка','Мальва Злата','Ромашка Олена','Соколенко Назар','Сонечко Марія','Явір Данило','Ясень Марко'];
+function makeDemo(){
+  const t=new Date(),y=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1;
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const pick=()=>{const r=rnd();return r<.32?0:r<.72?1:r<.92?2:3};
+  const D={v:1,demo:true,cfg:{school:'Ліцей №1 (демо)',cls:'2-А',teacher:'Вчитель Демо',year:y+'/'+(y+1),grade:2},subj:tplFor(2),students:DNAMES.map((n,i)=>({id:'d'+(i+1),name:n})),checks:[]};
+  [['ukr','09-18','Робота з мовними одиницями','pot'],['ukr','09-29','ДР №1 · Списування','dr'],['ukr','10-13','Аудіювання','pot'],['ukr','10-23','ДР №2','dr'],['ukr','11-18','Диктант','pot'],['ukr','11-24','ДР №3','dr'],['mat','09-25','ДР №1','dr'],['mat','10-16','ДР №2','dr'],['mat','12-04','ДР №3','dr'],['yds','11-10','ДР №1','dr'],['inf','12-10','ДР №1','dr']]
+    .forEach(([s,md,n,k],i)=>D.checks.push({id:'dc'+i,s,d:y+'-'+md,n,k}));
+  const DP={},L=SC12;
+  D.students.forEach(st=>{const p={obs:{},notes:{},marks:{}};
+    D.checks.forEach(c=>{p.marks[c.id]=L[pick()].c});
+    D.subj.forEach(s=>s.r.forEach((_,i)=>{if(rnd()<.8)p.obs[s.id+'|'+i+'|1']=L[pick()].c}));
+    DP[st.id]=p});
+  DP.d18.notes['ukr|1']='Читає виразно, охоче бере участь у діалозі. Працюємо над охайністю письма.';
+  return {S:D,P:DP};
+}
+function renderDemo(){const on=!!S.demo;$('demoOn').hidden=on;$('demoOff').hidden=!on}
 
 /* ---------- PDF ---------- */
 const PCSS='.pdfroot{font:10.5pt/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff}.pdfroot table{width:100%;border-collapse:collapse;margin-bottom:2mm}.pdfroot th,.pdfroot td{border:1px solid #333;padding:2px 5px;vertical-align:top;text-align:left}.pdfroot th{background:#eef2fa;font-size:9pt}.pdfroot .c{text-align:center;width:16mm;font-weight:bold}.pdfroot .n{width:8mm;text-align:center}.pdfroot .sm{font-size:9pt}.pdfroot .sm th{text-align:center}.pdfroot h2{font-size:12.5pt;margin:4mm 0 2mm;color:#1d3f8a}.pdfroot .run{font-size:9pt;color:#444;border-bottom:1px solid #999;margin:0 0 3mm;padding-bottom:1mm}.pdfroot .nt{font-size:9.5pt;margin-bottom:2mm}.pdfroot .ln{display:block;border-bottom:1px solid #999;height:6mm}.pdfroot .lg{font-size:8.5pt;color:#333;margin-top:3mm}.pdfroot .ft{font-size:8pt;color:#777;margin-top:2mm}.pdfroot .cov{display:flex;align-items:center;justify-content:center}.pdfroot .frame{border:2.5px solid #1d3f8a;border-radius:10mm;padding:20mm 14mm;text-align:center;width:100%}.pdfroot .frame h1{font-size:30pt;color:#1d3f8a;margin:0 0 10mm}.pdfroot .frame p{font-size:14pt;margin:3mm 0}.pdfroot .frame .nm{font-size:20pt;font-weight:bold;border-bottom:1.5px solid #000;margin:6mm 10mm 10mm;min-height:12mm}.pdfroot .frame .br{font-size:9pt;color:#777;margin-top:14mm}.pdfroot .all{font-size:8.5pt;table-layout:fixed}.pdfroot .all th,.pdfroot .all td{padding:2px 3px}.pdfroot .all .pib{width:58mm}.pdfroot .all .grp{background:#dfe7f6;text-align:center}.pdfroot .all .ck{font-weight:600;font-size:7.5pt;text-align:center;vertical-align:bottom;overflow-wrap:anywhere}.pdfroot .all .ck span,.pdfroot .all .ck b{display:block}.pdfroot .all .c{width:auto}.pdfroot .rh{font-size:17pt;color:#1d3f8a;margin:0 0 2mm}.pdfroot .rsec{margin-top:4mm}.pdfroot h3{font-size:12pt;margin:0 0 1.5mm;color:#1d3f8a}.pdfroot .grpT{font-weight:bold;margin:2.5mm 0 1mm}.pdfroot .brow{display:grid;grid-template-columns:62mm 1fr 9mm;gap:3mm;align-items:center;margin:1mm 0}.pdfroot .bl{font-size:9.5pt}.pdfroot .bl small{color:#555;margin-left:2mm}.pdfroot .bn{text-align:right;font-size:9pt}.pdfroot .sbar{display:flex;height:15px;border:1px solid #aaa;background:#f2f2f2}.pdfroot .sbar i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:7.5pt;font-weight:bold;font-style:normal;white-space:nowrap;overflow:hidden}.pdfroot .kp{display:flex;gap:3mm;margin:3mm 0}.pdfroot .kp div{flex:1;border-radius:3mm;padding:2mm 3mm;color:#fff;font-size:8.5pt}.pdfroot .kp b{display:block;font-size:16pt}';
@@ -533,6 +560,13 @@ document.addEventListener('click',e=>{
   if(a==='addS'){const names=$('newS').value.split(/\r?\n/).map(x=>x.replace(/^\s*\d+[\s.)\t:-]*/,'').replace(/\t+/g,' ').replace(/\s{2,}/g,' ').trim()).filter(Boolean);names.forEach(n=>S.students.push({id:uid6(),name:n}));$('newS').value='';if(names.length){save();renderAll()}}
   else if(a==='sortS'){S.students.sort((x,y)=>x.name.localeCompare(y.name,'uk'));save();renderAll()}
   else if(a==='delS'){if(ui.del!==id){ui.del=id;renderStudents();return}S.students=S.students.filter(s=>s.id!==id);delete P[id];ui.del=null;save();renderAll()}
+  else if(a==='demoOn'){const has=!S.demo&&(S.students.length||S.checks.length||S.cfg.school);
+    if(has&&!confirm('Ваші поточні дані буде відкладено, а замість них з’явиться демо-клас. Коли ви натиснете «Прибрати демо-клас», ваші дані повернуться. Продовжити?'))return;
+    try{if(has)localStorage.setItem(DKEY,JSON.stringify({S,P}));else localStorage.removeItem(DKEY)}catch(x){}
+    const d=makeDemo();S=d.S;P=d.P;ui.cur=null;save();renderAll();$('dMsg').textContent='Демо-клас готовий. Перегляньте вкладки «Перевірки», «Звіт» і «Друк».'}
+  else if(a==='demoOff'){let back=null;try{back=JSON.parse(localStorage.getItem(DKEY)||'null');localStorage.removeItem(DKEY)}catch(x){}
+    if(back&&back.S&&back.S.cfg){S=back.S;P=back.P||{}}else{S=blank();P={}}
+    ui.cur=null;save();renderAll();$('dMsg').textContent=back?'Демо-клас прибрано, ваші дані повернуто.':'Демо-клас прибрано. Зошит порожній — можна заповнювати своїм класом.'}
   else if(a==='ss'){ui.ss=id;renderCfg()}
   else if(a==='addRes'){const s=S.subj.find(x=>x.id===ui.ss);if(s){s.r.push('Новий очікуваний результат');save();renderCfg()}}
   else if(a==='delRes'){const s=S.subj.find(x=>x.id===ui.ss);if(!s)return;if(ui.del!=='r'+id){ui.del='r'+id;renderCfg();return}
