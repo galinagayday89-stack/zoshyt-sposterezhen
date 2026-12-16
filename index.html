@@ -15,6 +15,7 @@
    LAYOUT: обкладинка, вкладки, робочі таблиці на всю ширину */
 :root{--bg:#f7f9fd;--grid:#e2e9f4;--ink:#1b2333;--mut:#5c6880;--card:#fff;--line:#d3dceb;--blue:#2350a8;--blue2:#e8efff;--red:#d9534f;--c0:#2e8b57;--c1:#2f6fd6;--c2:#c98200;--c3:#c9423e}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -163,6 +164,7 @@ textarea.inp{width:100%;min-height:110px;resize:vertical}
         <select class="inp" id="grade"><option value="1">1 клас</option><option value="2">2 клас</option><option value="3">3 клас</option><option value="4">4 клас</option></select>
       </label>
       <div style="font-size:14px;color:var(--mut);align-self:end" id="scaleInfo"></div>
+      <label style="grid-column:1/-1;display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="useChecks" style="width:22px;height:22px"> Вести перевірки та діагностувальні роботи (вкладка «Перевірки»)</label>
     </div>
   </div>
   <div class="box">
@@ -289,7 +291,7 @@ footer b{color:var(--blue)}
     <div class="row" style="margin-bottom:12px"><label for="pw" style="font-weight:700">Учень:</label><select class="inp" id="pw"></select></div>
     <div class="cards">
       <div class="card"><h3>Зошит одного учня</h3><p>Обкладинка, очікувані результати з усіх предметів, перевірки та нотатки.</p><button class="btn pri" data-a="pOne">Завантажити</button></div>
-      <div class="card"><h3>Список класу і всі роботи</h3><p>Одна таблиця: усі учні та всі перевірки з датами за предметами. Альбомний А4.</p><button class="btn pri" data-a="pAll">Завантажити</button></div>
+      <div class="card" id="cardAll"><h3>Список класу і всі роботи</h3><p>Одна таблиця: усі учні та всі перевірки з датами за предметами. Альбомний А4.</p><button class="btn pri" data-a="pAll">Завантажити</button></div>
       <div class="card"><h3>Зошити всіх учнів</h3><p>Окремий зошит для кожного учня одним файлом.</p><button class="btn" data-a="pEach">Завантажити</button></div>
       <div class="card"><h3>Чистий бланк</h3><p>Порожній зошит учня для ведення від руки.</p><button class="btn" data-a="pBlank">Завантажити</button></div>
     </div>
@@ -340,6 +342,7 @@ const TPL={
  {id:'mat',n:'Математика',r:['Читає, записує й порівнює багатоцифрові числа','Виконує усні обчислення зручними способами','Виконує письмові обчислення з багатоцифровими числами','Розв’язує прості та складені задачі','Працює з величинами, перетворює одиниці вимірювання','Обчислює периметр і площу фігур','Знаходить частину від числа й число за частиною','Працює з даними: таблиці, діаграми']},
  {id:'yds',n:'Я досліджую світ',r:YDS34},{id:'inf',n:'Інформатика',r:INF34},{id:'eng',n:'Англійська мова',r:ENG34},{id:'mys',n:'Мистецтво',r:ART},{id:'tech',n:'Дизайн і технології',r:TECH},{id:'fiz',n:'Фізична культура',r:FIZ}]};
 const tplFor=g=>[...TPL[g],{id:'har',n:'Характеристика навчальної діяльності',r:HAR}].map(s=>({id:s.id,n:s.n,r:[...s.r]}));
+const QUICK1=['Читання вголос','Списування','Діагностувальна робота'];
 const QUICK=['Діагностувальна робота','Аудіювання','Читання вголос','Читання мовчки','Читання напам’ять','Усний переказ','Списування','Диктант','Робота з мовними одиницями','Тематична перевірка'];
 
 /* ---------- стан ---------- */
@@ -378,7 +381,7 @@ function legend(id){$(id).innerHTML=LVs().map((l,i)=>'<span><span class="lv k'+i
 /* ---------- налаштування ---------- */
 function renderCfg(){
   document.querySelectorAll('[data-cfg]').forEach(i=>{if(document.activeElement!==i)i.value=S.cfg[i.dataset.cfg]||''});
-  $('grade').value=String(S.cfg.grade);
+  $('grade').value=String(S.cfg.grade);$('useChecks').checked=!S.cfg.noChecks;
   $('scaleInfo').textContent=+S.cfg.grade<=2?'Шкала 1–2 класів: З, П, Д, Н (вербальне оцінювання).':'Шкала 3–4 класів: високий, достатній, середній, початковий рівні.';
   if(!S.subj.some(s=>s.id===ui.ss))ui.ss=S.subj[0]&&S.subj[0].id;
   $('sSubj').innerHTML=S.subj.map(s=>'<button class="chip" data-a="ss" data-id="'+esc(s.id)+'" aria-pressed="'+(s.id===ui.ss)+'">'+esc(s.n)+'</button>').join('');
@@ -412,7 +415,7 @@ function renderChecks(){
     h+='<tr class="sum"><td class="nm">Разом</td>'+C.map(c=>{const cnt={};L.forEach(s=>add(cnt,pp(s.id).marks[c.id]));return '<td>'+LV.map(l=>cnt[l.c]?l.c+': '+cnt[l.c]:'').filter(Boolean).join(' ')+'<div class="mbar">'+LV.map((l,i)=>cnt[l.c]?'<i style="width:'+(cnt[l.c]/L.length*100)+'%;background:'+PCOL[i]+'"></i>':'').join('')+'</div></td>'}).join('')+'</tr>';
     $('cTable').innerHTML=h+'</tbody></table>';
   }
-  $('quick').innerHTML=subs.length?QUICK.map(q=>'<button class="chip" data-a="quick" data-id="'+esc(q)+'">+ '+esc(q)+'</button>').join(''):'';
+  $('quick').innerHTML=subs.length?(+S.cfg.grade===1?QUICK1:QUICK).map(q=>'<button class="chip" data-a="quick" data-id="'+esc(q)+'">+ '+esc(q)+'</button>').join(''):'';
   $('cEdit').innerHTML=C.length?C.map(c=>'<div class="ed"><input class="inp" type="date" data-ce="d" data-id="'+esc(c.id)+'" value="'+esc(c.d)+'" aria-label="Дата"><input class="inp nmI" data-ce="n" data-id="'+esc(c.id)+'" value="'+esc(c.n)+'" aria-label="Назва перевірки"><select class="inp" data-ce="k" data-id="'+esc(c.id)+'" aria-label="Вид"><option value="dr"'+(c.k==='dr'?' selected':'')+'>Діагностувальна робота</option><option value="pot"'+(c.k!=='dr'?' selected':'')+'>Перевірка виду діяльності</option></select><button class="x'+(ui.del===c.id?' sure':'')+'" data-a="delC" data-id="'+esc(c.id)+'" aria-label="Видалити перевірку">'+(ui.del===c.id?'Так':'×')+'</button></div>').join(''):'<p class="hint">Перевірок немає.</p>';
 }
 
@@ -463,7 +466,7 @@ function renderPrintSel(){
   const cur=$('pw').value;
   $('pw').innerHTML=S.students.length?S.students.map((s,i)=>'<option value="'+esc(s.id)+'"'+(s.id===cur?' selected':'')+'>'+(i+1)+'. '+esc(s.name)+'</option>').join(''):'<option value="">учнів ще немає</option>';
 }
-function renderAll(){renderDemo();renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
+function renderAll(){const nc=!!S.cfg.noChecks;document.querySelector('#tabs a[href="#perevirky"]').hidden=nc;$('cardAll').hidden=nc;renderDemo();renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
 
 
 /* ---------- демо-клас ---------- */
@@ -607,7 +610,9 @@ document.addEventListener('change',e=>{
     const keepIds=new Set(S.checks.map(c=>c.s));S.cfg.grade=g;
     const old=S.subj;S.subj=tplFor(g);old.forEach(s=>{if(!S.subj.some(x=>x.id===s.id)&&keepIds.has(s.id))S.subj.splice(S.subj.length-1,0,s)});
     S.checks=S.checks.filter(c=>S.subj.some(s=>s.id===c.s));
+    if(g===1&&!S.checks.length)S.cfg.noChecks=true;
     save();renderAll();$('sMsg').textContent='Перелік предметів і результатів оновлено для '+g+' класу.'}
+  else if(t.id==='useChecks'){S.cfg.noChecks=!t.checked;save();renderAll();route()}
   else if(t.dataset.ce){const c=S.checks.find(x=>x.id===t.dataset.id);if(c){c[t.dataset.ce]=t.value;save();renderChecks();renderHead();renderReport()}}
   else if(t.id==='who'){ui.cur=t.value;renderObs()}
   else if(t.dataset.s||t.id==='subjName'||t.dataset.r!==undefined){renderAll()}
@@ -618,7 +623,8 @@ document.addEventListener('change',e=>{
 const TABS=['nalashtuvannia','uchni','perevirky','sposterezhennya','zvit','druk'];
 function route(){
   const h=(location.hash||'').slice(1);
-  const tab=TABS.includes(h)?h:(S.cfg.school||S.students.length?'perevirky':'nalashtuvannia');
+  let tab=TABS.includes(h)?h:(S.cfg.school||S.students.length?'perevirky':'nalashtuvannia');
+  if(tab==='perevirky'&&S.cfg.noChecks)tab='sposterezhennya';
   TABS.forEach(t=>$('p-'+t).classList.toggle('on',t===tab));
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
