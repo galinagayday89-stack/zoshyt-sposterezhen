@@ -223,6 +223,12 @@ th.kc{font-size:12px;color:var(--mut);cursor:help}
 .ovl:not(.k0):not(.k1):not(.k2):not(.k3){background:transparent;color:var(--mut)}
 .crleg{font-size:13px;color:var(--mut);margin-top:10px;display:grid;gap:4px}
 .crleg b{color:var(--ink)}
+.tmc{position:relative;min-width:44px;height:40px;border-radius:9px;border:1px dashed #9aa7bd;background:transparent;font-weight:800;font-size:15px;color:var(--ink);padding:0 8px}
+.tmc.on{border:0;color:#fff}
+.tmc.man::after{content:"✎";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--ink);font-size:11px;line-height:18px;box-shadow:0 0 0 1px var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 160px 160px 44px;gap:8px;align-items:end;margin-bottom:8px}
+.prow .f{display:grid;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
+@media(max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow .f:first-child{grid-column:1/-1}}
 .avn{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 @media(max-width:900px){.ed{grid-template-columns:1fr 1fr}.ed .nmI{grid-column:1/-1;order:-1}}
 </style>
@@ -238,6 +244,16 @@ th.kc{font-size:12px;color:var(--mut);cursor:help}
     <h3>Середнє за видами робіт</h3>
     <p class="hint">Роботи групуються за полем «Вид роботи» (наприклад, «Обчислення виразів», «Розв’язування задач»). Число — середній бал: 4 — найвищий рівень, 1 — найнижчий.</p>
     <div class="scroll" id="cAvg"></div>
+  </div>
+  <div class="box" id="tmBox">
+    <h3>Тематичне оцінювання</h3>
+    <p class="hint">Середній рівень за всіма роботами предмета (поточними й діагностувальними) за кожен період. Натисніть клітинку, щоб поставити оцінку вручну; повторні натискання повертають розраховану. Ручна оцінка позначена олівцем ✎.</p>
+    <div class="scroll" id="tmTable"></div>
+    <details class="crit" id="perEd"><summary id="perSum">Періоди (теми)</summary>
+      <p class="hint" style="margin-top:6px">Задайте теми чи семестри з датами. Роботи, дата яких потрапляє в проміжок, увійдуть у середнє.</p>
+      <div id="perList"></div>
+      <button class="btn sm" data-a="addPer">+ Період</button>
+    </details>
   </div>
   <div class="box">
     <h3>Графік перевірок предмета</h3>
@@ -314,6 +330,7 @@ footer b{color:var(--blue)}
     <div class="row" style="margin-bottom:12px"><label for="pw" style="font-weight:700">Учень:</label><select class="inp" id="pw"></select></div>
     <div class="cards">
       <div class="card"><h3>Зошит одного учня</h3><p>Обкладинка, очікувані результати з усіх предметів, перевірки та нотатки.</p><button class="btn pri" data-a="pOne">Завантажити</button></div>
+      <div class="card" id="cardTm"><h3>Тематичні оцінки класу</h3><p>Таблиця: усі учні та всі предмети за вибраний період.</p><select class="inp" id="ppSel" aria-label="Період"></select><button class="btn pri" data-a="pTm">Завантажити</button></div>
       <div class="card" id="cardAll"><h3>Список класу і всі роботи</h3><p>Одна таблиця: усі учні та всі перевірки з датами за предметами. Альбомний А4.</p><button class="btn pri" data-a="pAll">Завантажити</button></div>
       <div class="card"><h3>Зошити всіх учнів</h3><p>Окремий зошит для кожного учня одним файлом.</p><button class="btn" data-a="pEach">Завантажити</button></div>
       <div class="card"><h3>Чистий бланк</h3><p>Порожній зошит учня для ведення від руки.</p><button class="btn" data-a="pBlank">Завантажити</button></div>
@@ -404,6 +421,12 @@ function remapResults(sid,mapFn,moved){
     const cm=cmOf(p),nc={};Object.keys(cm).forEach(k=>{const a=k.split('|'),c=S.checks.find(x=>x.id===a[0]);if(!c||(c.s!==sid&&!moved.has(c.id))){if(c)nc[k]=cm[k];return}const m=mapFn(+a[1]);if(m&&m.s===c.s)nc[a[0]+'|'+m.i]=cm[k]});p.cm=nc});
   S.checks.forEach(c=>{if((c.s===sid||moved.has(c.id))&&crOf(c).length)c.crit=crOf(c).map(mapFn).filter(m=>m&&m.s===c.s).map(m=>m.i)});
 }
+function acadY(){const m=String(S.cfg.year||'').match(/(20\d\d)/);if(m)return +m[1];const t=new Date();return t.getMonth()>=7?t.getFullYear():t.getFullYear()-1}
+function ensurePer(){if(!Array.isArray(S.periods)){const y=acadY();S.periods=[{id:'p1',n:'I семестр',a:y+'-09-01',b:y+'-12-31'},{id:'p2',n:'II семестр',a:(y+1)+'-01-01',b:(y+1)+'-06-30'}]}return S.periods}
+const perSorted=()=>[...ensurePer()].sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:0);
+const tmOf=p=>p.tm||(p.tm={});
+function tmAuto(p,sid,per){return avgL(checksOf(sid).filter(c=>c.d>=per.a&&c.d<=per.b).map(c=>ov(p,c)))}
+function tmFinal(p,sid,per){const o=tmOf(p)[sid+'|'+per.id];if(o)return {c:o,man:true,auto:tmAuto(p,sid,per)};const a=tmAuto(p,sid,per);return a?{c:a.c,m:a.m,man:false,auto:a}:null}
 const canSplit=()=>+S.cfg.grade<=2&&S.subj.some(s=>s.id==='ukr')&&!S.subj.some(s=>s.id==='cht');
 function splitUkr(){
   const RD=/чита|напам|переказ|аудіюв/i,RDC=/чита|напам|переказ|аудіюв|літ/i;
@@ -483,6 +506,7 @@ function renderChecks(){
     $('cAvg').innerHTML='<table class="grid"><thead><tr><th class="nm">Учень</th>'+T.map(t=>'<th>'+esc(t.v)+'<small>робіт: '+t.C.length+'</small></th>').join('')+'</tr></thead><tbody>'+L.map((s,i)=>{const p=pp(s.id);return '<tr><td class="nm">'+(i+1)+'. '+esc(s.name)+'</td>'+T.map(t=>{const a=avgL(t.C.map(c=>ov(p,c)));return '<td>'+(a?lvSpan(a.c,'<small class="avn">'+mkF(a.m)+'</small>'):'<span style="color:var(--mut)">—</span>')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
     $('avgBox').hidden=false;
   }else $('avgBox').hidden=true;
+  renderTm(C,L);
   $('quick').innerHTML=subs.length?(+S.cfg.grade===1?QUICK1:QUICK).map(q=>'<button class="chip" data-a="quick" data-id="'+esc(q)+'">+ '+esc(q)+'</button>').join(''):'';
   $('vidy').innerHTML=[...new Set(['Обчислення виразів','Розв’язування задач','Геометричний матеріал','Робота з даними',...QUICK.filter(q=>q!=='Діагностувальна робота'),...S.checks.map(c=>String(c.v||'').trim()).filter(Boolean)])].map(v=>'<option value="'+esc(v)+'">').join('');
   const sub=S.subj.find(x=>x.id===ui.cs);
@@ -495,6 +519,14 @@ function renderChecks(){
     +'<label class="f">Предмет<select class="inp" data-ce="s" data-id="'+esc(c.id)+'">'+sOpt(c)+'</select></label>'
     +'<button class="x'+(ui.del===c.id?' sure':'')+'" data-a="delC" data-id="'+esc(c.id)+'" aria-label="Видалити перевірку">'+(ui.del===c.id?'Так':'×')+'</button></div>'
     +'<details class="crit" data-id="'+esc(c.id)+'"'+(ui.openCrit===c.id?' open':'')+'><summary>Критерії оцінювання: '+(cr.length?cr.length+' вибрано':'не вибрано — одна загальна позначка')+'</summary><div class="crl">'+(sub?sub.r.map((t,ri)=>'<label><input type="checkbox" data-crit="'+ri+'" data-id="'+esc(c.id)+'"'+(cr.includes(ri)?' checked':'')+'>'+esc(t)+'</label>').join(''):'')+'</div></details></div>'}).join(''):'<p class="hint">Перевірок немає.</p>';
+}
+
+function renderTm(C,L){
+  const PR=perSorted();
+  $('perSum').textContent='Періоди (теми): '+PR.length;
+  $('perList').innerHTML=PR.map(pr=>'<div class="prow"><label class="f">Назва<input class="inp" data-pe="n" data-id="'+esc(pr.id)+'" value="'+esc(pr.n)+'"></label><label class="f">Від<input class="inp" type="date" data-pe="a" data-id="'+esc(pr.id)+'" value="'+esc(pr.a)+'"></label><label class="f">До<input class="inp" type="date" data-pe="b" data-id="'+esc(pr.id)+'" value="'+esc(pr.b)+'"></label><button class="x'+(ui.del==='p'+pr.id?' sure':'')+'" data-a="delPer" data-id="'+esc(pr.id)+'" aria-label="Видалити період">'+(ui.del==='p'+pr.id?'Так':'×')+'</button></div>').join('')||'<p class="hint">Періодів немає.</p>';
+  if(!L.length||!PR.length){$('tmTable').innerHTML='<div class="empty">'+(L.length?'Додайте період нижче.':'Спершу додайте учнів.')+'</div>';return}
+  $('tmTable').innerHTML='<table class="grid"><thead><tr><th class="nm">Учень</th>'+PR.map(pr=>'<th>'+esc(pr.n)+'<small>'+esc(fmt(pr.a))+'–'+esc(fmt(pr.b))+'</small><small>робіт: '+C.filter(c=>c.d>=pr.a&&c.d<=pr.b).length+'</small></th>').join('')+'</tr></thead><tbody>'+L.map((s,i)=>{const p=pp(s.id);return '<tr><td class="nm">'+(i+1)+'. '+esc(s.name)+'</td>'+PR.map(pr=>{const f=tmFinal(p,ui.cs,pr),k=f?ki(f.c):-1;const tip=f?(f.man?'Змінено вручну'+(f.auto?' (розраховано: '+f.auto.c+')':''):'Розраховано: '+mkF(f.m)):'Немає позначок за період';return '<td><button class="tmc'+(k>=0?' on k'+k:'')+(f&&f.man?' man':'')+'" data-a="tm" data-s="'+esc(s.id)+'" data-p="'+esc(pr.id)+'" title="'+esc(tip)+'">'+(f?esc(f.c):'—')+'</button>'+(f&&!f.man?'<small class="avn">'+mkF(f.m)+'</small>':'')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
 }
 
 /* ---------- спостереження ---------- */
@@ -515,6 +547,8 @@ function renderObs(){
   const C=S.cfg.noChecks?[]:checksOf(sub.id);
   if(C.length){
     h+='<h3 style="margin-top:16px">Перевірки з предмета</h3><div class="dr">'+C.map(c=>'<div>'+esc(fmt(c.d))+' · '+esc(c.n)+' '+lvSpan(ov(p,c))+'</div>').join('')+'</div>';
+    const TM=perSorted().map(pr=>({pr,f:tmFinal(p,sub.id,pr)})).filter(x=>x.f);
+    if(TM.length)h+='<div class="dr">'+TM.map(x=>'<div>Тематична · '+esc(x.pr.n)+': '+lvSpan(x.f.c,x.f.man?' <small>✎</small>':'')+'</div>').join('')+'</div>';
     const T=typesOf(sub.id).filter(t=>t.C.length>1);
     if(T.length)h+='<div class="dr">'+T.map(t=>{const a=avgL(t.C.map(c=>ov(p,c)));return '<div>Середнє · '+esc(t.v)+' ('+t.C.length+'): '+(a?lvSpan(a.c,' <small>'+mkF(a.m)+'</small>'):'—')+'</div>'}).join('')+'</div>';
   }
@@ -547,10 +581,11 @@ function renderReport(){
   $('rBody').innerHTML=h+'<div class="legend">'+LVs().map((l,i)=>'<span><span class="lv k'+i+'">'+l.c+'</span> '+l.t+'</span>').join('')+'</div>';
 }
 function renderPrintSel(){
+  const pc=$('ppSel').value;$('ppSel').innerHTML=perSorted().map(pr=>'<option value="'+esc(pr.id)+'"'+(pr.id===pc?' selected':'')+'>'+esc(pr.n)+' ('+esc(fmt(pr.a))+'–'+esc(fmt(pr.b))+')</option>').join('');
   const cur=$('pw').value;
   $('pw').innerHTML=S.students.length?S.students.map((s,i)=>'<option value="'+esc(s.id)+'"'+(s.id===cur?' selected':'')+'>'+(i+1)+'. '+esc(s.name)+'</option>').join(''):'<option value="">учнів ще немає</option>';
 }
-function renderAll(){const nc=!!S.cfg.noChecks;document.querySelector('#tabs a[href="#perevirky"]').hidden=nc;$('cardAll').hidden=nc;renderDemo();renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
+function renderAll(){const nc=!!S.cfg.noChecks;document.querySelector('#tabs a[href="#perevirky"]').hidden=nc;$('cardAll').hidden=nc;$('cardTm').hidden=nc;ensurePer();renderDemo();renderHead();renderCfg();renderStudents();renderChecks();renderObs();renderReport();renderPrintSel()}
 
 
 /* ---------- демо-клас ---------- */
@@ -591,10 +626,20 @@ function secStudent(name,p,isBlank){
       const T=typesOf(s.id).filter(t=>t.C.length>1);
       if(T.length&&!isBlank)U.push({cls:'sm ckl',head:'<tr><th colspan="3" class="cap">'+esc(s.n)+': середнє за видами робіт</th></tr><tr><th>Вид роботи</th><th class="c">Робіт</th><th class="c">Середнє</th></tr>',rows:T.map(t=>{const a=avgL(t.C.map(c=>ov(p,c)));return '<tr><td>'+esc(t.v)+'</td><td class="c">'+t.C.length+'</td><td class="c">'+(a?esc(a.c)+' ('+mkF(a.m)+')':'')+'</td></tr>'})});
     }
+    if(C.length){const TM=perSorted().map(pr=>({pr,f:isBlank?null:tmFinal(p,s.id,pr)})).filter(x=>isBlank||x.f);
+      if(TM.length)U.push({cls:'sm ckl',head:'<tr><th colspan="3" class="cap">'+esc(s.n)+': тематичне оцінювання</th></tr><tr><th>Період</th><th class="c">Дати</th><th class="c">Рівень</th></tr>',rows:TM.map(x=>'<tr><td>'+esc(x.pr.n)+'</td><td class="c" style="width:34mm;font-weight:normal">'+esc(fmt(x.pr.a))+'–'+esc(fmt(x.pr.b))+'</td><td class="c">'+(x.f?esc(x.f.c)+(x.f.man?'':' ('+mkF(x.f.m)+')'):'')+'</td></tr>')});}
     const n1=isBlank?'':p.notes[s.id+'|1']||'',n2=isBlank?'':p.notes[s.id+'|2']||'';
     U.push('<div class="nt"><div><i>Нотатки, I сем.:</i> '+esc(n1)+(n1?'':'<span class="ln"></span><span class="ln"></span>')+'</div><div><i>Нотатки, II сем.:</i> '+esc(n2)+(n2?'':'<span class="ln"></span><span class="ln"></span>')+'</div></div>');
   });
   U.push(legTxt());return [[cov],U];
+}
+function secTm(pid){
+  const pr=ensurePer().find(x=>x.id===pid);if(!pr)return [['<p>Період не знайдено.</p>']];
+  const SB=S.subj.filter(s=>s.id!=='har'&&(checksOf(s.id).some(c=>c.d>=pr.a&&c.d<=pr.b)||S.students.some(st=>tmOf(pp(st.id))[s.id+'|'+pr.id])));
+  if(!SB.length)return [['<h2 style="margin-top:0">Тематичне оцінювання · '+esc(pr.n)+'</h2><p>За цей період ще немає робіт.</p>']];
+  const head='<tr><th class="n">№</th><th class="pib">Прізвище, ім’я учня</th>'+SB.map(s=>'<th class="ck"><span>'+esc(s.n)+'</span></th>').join('')+'</tr>';
+  const rows=S.students.map((st,i)=>{const p=pp(st.id);return '<tr><td class="n">'+(i+1)+'</td><td class="pib">'+esc(st.name)+'</td>'+SB.map(s=>{const f=tmFinal(p,s.id,pr);return '<td class="c">'+(f?esc(f.c):'')+'</td>'}).join('')+'</tr>'});
+  return [['<h2 style="margin-top:0">Тематичне оцінювання · '+esc(pr.n)+' ('+esc(fmt(pr.a))+'–'+esc(fmt(pr.b))+') · '+esc(clsLabel())+' клас</h2><p class="run">'+runTxt()+'</p>',{cls:'all',head,rows},legTxt()]];
 }
 function secClass(){
   const L=S.students,G=S.subj.map(s=>({s,C:checksOf(s.id)})).filter(g=>g.C.length);
@@ -654,7 +699,7 @@ const needS=id=>{if(!S.students.length){$(id).textContent='Спершу дода
 const clsF=()=>fname(clsLabel()+' клас');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(ui.del&&!['delS','delC','delRes','delSubj'].includes(a)){ui.del=null;renderAll()}
+  if(ui.del&&!['delS','delC','delRes','delSubj','delPer'].includes(a)){ui.del=null;renderAll()}
   if(a==='addS'){const names=$('newS').value.split(/\r?\n/).map(x=>x.replace(/^\s*\d+[\s.)\t:-]*/,'').replace(/\t+/g,' ').replace(/\s{2,}/g,' ').trim()).filter(Boolean);names.forEach(n=>S.students.push({id:uid6(),name:n}));$('newS').value='';if(names.length){save();renderAll()}}
   else if(a==='sortS'){S.students.sort((x,y)=>x.name.localeCompare(y.name,'uk'));save();renderAll()}
   else if(a==='delS'){if(ui.del!==id){ui.del=id;renderStudents();return}S.students=S.students.filter(s=>s.id!==id);delete P[id];ui.del=null;save();renderAll()}
@@ -678,6 +723,10 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){const p=pp(b.dataset.s),k=b.dataset.c+'|'+b.dataset.r,v=cycle(cmOf(p)[k]);if(v)cmOf(p)[k]=v;else delete cmOf(p)[k];save();renderChecks();renderHead();renderReport()}
   else if(a==='applyHint'){pp(ui.cur).obs[b.dataset.k]=b.dataset.v;save();renderObs();renderReport()}
   else if(a==='split'){if(!canSplit())return;if(!confirm('Предмет «'+subjN('ukr')+'» буде розділено на «Українська мова» і «Читання». Пункти й перевірки про читання, аудіювання та переказ перейдуть у «Читання» разом із позначками. Продовжити?'))return;const res=splitUkr();ui.ss='cht';save();renderAll();$('sMsg').textContent='Готово: у «Читання» перенесено результатів — '+res.r+', перевірок — '+res.c+'. Перевірте переліки й за потреби виправте.'}
+  else if(a==='tm'){const p=pp(b.dataset.s),k=ui.cs+'|'+b.dataset.p,v=cycle(tmOf(p)[k]);if(v)tmOf(p)[k]=v;else delete tmOf(p)[k];save();renderChecks();renderObs()}
+  else if(a==='addPer'){const PR=perSorted(),last=PR[PR.length-1],t=today();ensurePer().push({id:'p'+uid6(),n:'Тема '+(PR.length+1),a:last&&last.b<t?last.b:t,b:t});$('perEd').open=true;save();renderChecks();renderPrintSel()}
+  else if(a==='delPer'){if(ui.del!=='p'+id){ui.del='p'+id;renderChecks();return}S.periods=ensurePer().filter(x=>x.id!==id);Object.values(P).forEach(p=>{const t=tmOf(p);Object.keys(t).forEach(k=>{if(k.split('|')[1]===id)delete t[k]})});ui.del=null;save();renderChecks();renderPrintSel()}
+  else if(a==='pTm'){if(needS('pMsg'))return;const pid=$('ppSel').value;const pr=ensurePer().find(x=>x.id===pid);if(!pr)return;savePdf(fname('Тематичні оцінки '+clsLabel()+' '+pr.n)+'.pdf',secTm(pid),true,'pMsg')}
   else if(a==='cell'){const p=pp(b.dataset.s);const v=cycle(p.marks[b.dataset.c]);if(v)p.marks[b.dataset.c]=v;else delete p.marks[b.dataset.c];save();renderChecks();renderHead();renderReport()}
   else if(a==='addC'||a==='quick'){if(!ui.cs)return;const n=a==='quick'?id:'Нова перевірка';S.checks.push({id:'c'+uid6(),s:ui.cs,d:today(),n,k:/Діагност/.test(n)||a==='addC'?'dr':'pot'});save();renderChecks();renderHead()}
   else if(a==='delC'){if(ui.del!==id){ui.del=id;renderChecks();return}S.checks=S.checks.filter(c=>c.id!==id);ui.del=null;save();renderChecks();renderHead();renderReport()}
@@ -717,6 +766,7 @@ document.addEventListener('change',e=>{
         if(had){Object.values(P).forEach(p=>{const cm=cmOf(p);Object.keys(cm).forEach(k=>{if(k.split('|')[0]===c.id){if(!p.marks[c.id])p.marks[c.id]=ov(p,c)||undefined;delete cm[k]}});if(!p.marks[c.id])delete p.marks[c.id]})}
         c.crit=[];c.s=t.value;ui.cs=t.value;save();renderAll();return}
       c[t.dataset.ce]=t.dataset.ce==='v'?t.value.trim():t.value;save();renderChecks();renderHead();renderReport();renderObs()}}
+  else if(t.dataset.pe){const pr=ensurePer().find(x=>x.id===t.dataset.id);if(pr){pr[t.dataset.pe]=t.value;if(pr.a&&pr.b&&pr.a>pr.b){const z=pr.a;pr.a=pr.b;pr.b=z}save();renderChecks();renderObs();renderPrintSel()}}
   else if(t.dataset.crit!==undefined){const c=S.checks.find(x=>x.id===t.dataset.id);if(c){const ri=+t.dataset.crit;let cr=crOf(c).slice();if(t.checked){if(!cr.includes(ri))cr.push(ri)}else cr=cr.filter(x=>x!==ri);c.crit=cr.sort((a,b)=>a-b);ui.openCrit=c.id;save();renderChecks();renderHead();renderReport();renderObs()}}
   else if(t.id==='who'){ui.cur=t.value;renderObs()}
   else if(t.dataset.s||t.id==='subjName'||t.dataset.r!==undefined){renderAll()}
