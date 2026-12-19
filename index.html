@@ -120,6 +120,13 @@ textarea.inp{width:100%;min-height:110px;resize:vertical}
 .x{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--mut);font-size:20px;flex:none}
 .x.sure{background:var(--c3);color:#fff;font-size:12px;width:auto;padding:0 8px}
 </style>
+<style>
+.clbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px}
+.clbar label{font-weight:800;color:var(--blue)}
+.clbar select{min-width:220px;font-weight:700;background:#fff}
+.clmsg{font-size:13px;color:var(--mut);font-weight:600}
+</style>
+<div class="wrap clbar"><label for="clSel">Мій клас:</label><select class="inp" id="clSel"></select><button class="btn sm" data-a="clAdd">+ Додати клас</button><button class="btn sm" data-a="clDel" id="clDelB">Видалити цей клас</button><span class="clmsg" id="clMsg"></span></div>
 <nav><div class="wrap tabs" id="tabs">
   <a href="#nalashtuvannia">Налаштування</a><a href="#uchni">Учні</a><a href="#perevirky">Перевірки</a><a href="#sposterezhennya">Спостереження</a><a href="#zvit">Звіт</a><a href="#druk">Друк і копія</a>
 </div></nav>
@@ -440,8 +447,16 @@ function splitUkr(){
   S.subj.splice(S.subj.indexOf(u)+1,0,ch);
   return {r:ch.r.length,c:moved.size};
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,P}));$('save').textContent='Збережено в цьому браузері ✓ · копію у файл — у вкладці «Друк і копія»'}catch(e){$('save').textContent='Не вдалося зберегти: браузер не дозволяє. Збережіть копію у файл.'}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.S&&j.S.cfg){S=j.S;P=j.P||{}}}catch(e){}}
+const CKEY='zoshyt-nush-classes';
+let CL={cur:'main',list:[{id:'main',l:''}]};
+const dataKey=id=>id==='main'?KEY:KEY+'-'+id;
+const dkey=()=>DKEY+(CL.cur==='main'?'':'-'+CL.cur);
+function loadCL(){try{const j=JSON.parse(localStorage.getItem(CKEY)||'null');if(j&&Array.isArray(j.list)&&j.list.length)CL=j}catch(e){}if(!CL.list.some(c=>c.id===CL.cur))CL.cur=CL.list[0].id}
+function saveCL(){try{localStorage.setItem(CKEY,JSON.stringify(CL))}catch(e){}}
+const clName=()=>(S.cfg.cls?S.cfg.cls+' клас':(S.students.length||S.cfg.school?S.cfg.grade+' клас':''))+(S.cfg.school?' · '+S.cfg.school:'');
+function renderCL(){$('clSel').innerHTML=CL.list.map((c,i)=>'<option value="'+esc(c.id)+'"'+(c.id===CL.cur?' selected':'')+'>'+esc(c.l||('Клас '+(i+1)+' (не заповнено)'))+'</option>').join('');$('clDelB').hidden=CL.list.length<2}
+function save(){const it=CL.list.find(c=>c.id===CL.cur);if(it){const nl=clName();if(it.l!==nl){it.l=nl;saveCL();renderCL()}}try{localStorage.setItem(dataKey(CL.cur),JSON.stringify({S,P}));$('save').textContent='Збережено в цьому браузері ✓ · копію у файл — у вкладці «Друк і копія»'}catch(e){$('save').textContent='Не вдалося зберегти: браузер не дозволяє. Збережіть копію у файл.'}}
+function load(){S=blank();P={};try{const j=JSON.parse(localStorage.getItem(dataKey(CL.cur))||'null');if(j&&j.S&&j.S.cfg){S=j.S;P=j.P||{}}}catch(e){}}
 
 /* ---------- шапка ---------- */
 function ph(v,t){return v?esc(v):'<span class="ph">'+t+'</span>'}
@@ -705,10 +720,10 @@ document.addEventListener('click',e=>{
   else if(a==='delS'){if(ui.del!==id){ui.del=id;renderStudents();return}S.students=S.students.filter(s=>s.id!==id);delete P[id];ui.del=null;save();renderAll()}
   else if(a==='demoOn'){const has=!S.demo&&(S.students.length||S.checks.length||S.cfg.school);
     if(has&&!confirm('Ваші поточні дані буде відкладено, а замість них з’явиться демо-клас. Коли ви натиснете «Прибрати демо-клас», ваші дані повернуться. Продовжити?'))return;
-    try{if(has)localStorage.setItem(DKEY,JSON.stringify({S,P}));else localStorage.removeItem(DKEY)}catch(x){}
+    try{if(has)localStorage.setItem(dkey(),JSON.stringify({S,P}));else localStorage.removeItem(dkey())}catch(x){}
     const d=makeDemo();S=d.S;P=d.P;ui.cur=null;save();renderAll();$('dMsg').textContent='Демо-клас готовий. Перегляньте вкладки «Перевірки», «Звіт» і «Друк».'}
-  else if(a==='demoKeep'){S.demo=false;try{localStorage.removeItem(DKEY)}catch(x){}save();renderAll();$('dMsg').textContent='Готово: це тепер ваш клас. Змініть назву закладу, клас і ПІБ у полях нижче, а зайвих учнів і перевірки видаліть хрестиком.'}
-  else if(a==='demoOff'){if(!confirm('Усе, що зараз у зошиті, буде видалено разом зі змінами, які ви внесли в демо-клас. Якщо ви вже працюєте в ньому, натисніть «Скасувати» і виберіть «Залишити як мій клас». Видалити демо-клас?'))return;let back=null;try{back=JSON.parse(localStorage.getItem(DKEY)||'null');localStorage.removeItem(DKEY)}catch(x){}
+  else if(a==='demoKeep'){S.demo=false;try{localStorage.removeItem(dkey())}catch(x){}save();renderAll();$('dMsg').textContent='Готово: це тепер ваш клас. Змініть назву закладу, клас і ПІБ у полях нижче, а зайвих учнів і перевірки видаліть хрестиком.'}
+  else if(a==='demoOff'){if(!confirm('Усе, що зараз у зошиті, буде видалено разом зі змінами, які ви внесли в демо-клас. Якщо ви вже працюєте в ньому, натисніть «Скасувати» і виберіть «Залишити як мій клас». Видалити демо-клас?'))return;let back=null;try{back=JSON.parse(localStorage.getItem(dkey())||'null');localStorage.removeItem(dkey())}catch(x){}
     if(back&&back.S&&back.S.cfg){S=back.S;P=back.P||{}}else{S=blank();P={}}
     ui.cur=null;save();renderAll();$('dMsg').textContent=back?'Демо-клас прибрано, ваші дані повернуто.':'Демо-клас прибрано. Зошит порожній — можна заповнювати своїм класом.'}
   else if(a==='ss'){ui.ss=id;renderCfg()}
@@ -720,6 +735,9 @@ document.addEventListener('click',e=>{
   else if(a==='resetSubj'){const t=tplFor(+S.cfg.grade).find(x=>x.id===ui.ss),s=S.subj.find(x=>x.id===ui.ss);if(t&&s){s.n=t.n;s.r=t.r;save();renderAll();$('sMsg').textContent='Перелік предмета повернуто до стандартного.'}else $('sMsg').textContent='Для власного предмета стандартного переліку немає.'}
   else if(a==='cs'){ui.cs=id;renderChecks()}
   else if(a==='os'){ui.os=id;renderObs()}
+  else if(a==='clAdd'){const id='c'+uid6();CL.list.push({id,l:''});CL.cur=id;saveCL();S=blank();P={};Object.assign(ui,{cs:null,os:null,ss:null,cur:null,del:null,openCrit:null});save();renderCL();renderAll();if(location.hash!=='#nalashtuvannia')location.hash='nalashtuvannia';else route();$('clMsg').textContent='Новий клас створено. Заповніть його дані в «Налаштуваннях».'}
+  else if(a==='clDel'){if(CL.list.length<2)return;const it=CL.list.find(c=>c.id===CL.cur);if(!confirm('Видалити клас «'+(it&&it.l||'без назви')+'» разом з усіма учнями й позначками? Це не можна скасувати. Порада: спершу збережіть копію у файл («Друк і копія»).'))return;
+    try{localStorage.removeItem(dataKey(CL.cur));localStorage.removeItem(dkey())}catch(x){}CL.list=CL.list.filter(c=>c.id!==CL.cur);CL.cur=CL.list[0].id;saveCL();load();Object.assign(ui,{cs:null,os:null,ss:null,cur:null,del:null,openCrit:null});renderCL();renderAll();route();$('clMsg').textContent='Клас видалено.'}
   else if(a==='cm'){const p=pp(b.dataset.s),k=b.dataset.c+'|'+b.dataset.r,v=cycle(cmOf(p)[k]);if(v)cmOf(p)[k]=v;else delete cmOf(p)[k];save();renderChecks();renderHead();renderReport()}
   else if(a==='applyHint'){pp(ui.cur).obs[b.dataset.k]=b.dataset.v;save();renderObs();renderReport()}
   else if(a==='split'){if(!canSplit())return;if(!confirm('Предмет «'+subjN('ukr')+'» буде розділено на «Українська мова» і «Читання». Пункти й перевірки про читання, аудіювання та переказ перейдуть у «Читання» разом із позначками. Продовжити?'))return;const res=splitUkr();ui.ss='cht';save();renderAll();$('sMsg').textContent='Готово: у «Читання» перенесено результатів — '+res.r+', перевірок — '+res.c+'. Перевірте переліки й за потреби виправте.'}
@@ -750,6 +768,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='clSel'){CL.cur=t.value;saveCL();load();Object.assign(ui,{cs:null,os:null,ss:null,cur:null,del:null,openCrit:null});renderCL();renderAll();route();$('clMsg').textContent='';return}
   if(t.id==='grade'){const g=+t.value;if(g===+S.cfg.grade)return;
     const hasMarks=Object.values(P).some(p=>Object.keys(p.obs).length||Object.keys(p.marks).length);
     const sameScale=(g<=2)===(+S.cfg.grade<=2);
@@ -803,7 +822,7 @@ if(saved&&HASHES.has(saved))unlock();
 $('gform').addEventListener('submit',e=>{e.preventDefault();const c=$('gcode').value.trim();if(!c){$('gerr').textContent='Введіть код.';return}
   const h=hcode(c);if(HASHES.has(h)){try{localStorage.setItem(UKEY,h)}catch(x){}unlock();$('gerr').textContent=''}else $('gerr').textContent='Код не підходить. Перевірте, чи правильно його введено.'});
 
-load();renderAll();route();
+loadCL();load();{const it=CL.list.find(c=>c.id===CL.cur);if(it&&!it.l){it.l=clName();saveCL()}}renderCL();renderAll();route();
 }
 </script>
 </body>
